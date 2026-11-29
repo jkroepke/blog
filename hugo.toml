@@ -31,9 +31,12 @@ enableEmoji = true
 [imaging]
   [imaging.jpeg]
     quality = 75
+  # Lossy WebP for all images: lossless was larger for every image of the blog
+  # (photos and illustrations 85-95 %, screenshots about half), and q85 keeps
+  # the text of screenshots sharp.
   [imaging.webp]
-    compression = 'lossless'
-    quality = 75
+    compression = 'lossy'
+    quality = 85
   [imaging.avif]
     compression = 'lossless'
     quality = 75
