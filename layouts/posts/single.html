@@ -1,4 +1,4 @@
-{{- /* Override of LoveIt layouts/posts/single.html (v0.4.2): adds a caption under the featured image (front matter featuredImageCaption, Markdown), for example the credit of a photo. Diff against upstream on every theme bump. */ -}}
+{{- /* Override of LoveIt layouts/posts/single.html (v0.4.2): renders the featured image as a figure with a figcaption (front matter featuredImageCaption, Markdown), for example the credit of a photo. Diff against upstream on every theme bump. */ -}}
 {{- define "title" }}{{ .Title }} - {{ .Site.Title }}{{ end -}}
 
 {{- define "content" -}}
@@ -67,12 +67,12 @@
             {{- $image = .Name -}}
         {{- end -}}
         {{- with $image -}}
-            <div class="featured-image">
+            <figure class="featured-image">
                 {{- dict "Src" . "Title" $.Description "Resources" $.Resources "Eager" true | partial "plugin/img.html" -}}
                 {{- with $params.featuredimagecaption -}}
-                    <p class="featured-image-caption">{{ . | $.RenderString }}</p>
+                    <figcaption class="featured-image-caption">{{ . | $.RenderString }}</figcaption>
                 {{- end -}}
-            </div>
+            </figure>
         {{- end -}}
 
         {{- /* Static TOC */ -}}
