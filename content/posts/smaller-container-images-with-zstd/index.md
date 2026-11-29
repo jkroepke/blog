@@ -106,16 +106,16 @@ The gzip image took 6.5 seconds on average, the zstd images 5.3 to 5.4 seconds.
 That is about 18 % faster, although unpacking there is mostly limited by writing 450 MB to disk, not by decompression.
 A real pull from a registry also downloads up to 20 % less data. I did not measure that part.
 
-## Why this matters on a node
+## Faster deployments
 
-For a platform team, both sides of a pull matter.
-Size means registry storage, network egress, and the time a new node needs before its pods can start.
-Decompression speed means CPU on the node during the pull.
+Every Pod that lands on a node without its image waits for the pull: download the layers, then decompress and unpack them.
+A rollout, a new node from the autoscaler, a Pod that moves after a node failure: all of them start with a pull.
 
-I think the CPU part is easy to overlook.
-When the cluster autoscaler adds ten nodes at once, every one of them pulls the same images at the same time.
-That means decompression competes for CPU with the kubelet, the CNI plugin, and the first pods that are already starting.
-I did not benchmark a scale-up, but six times less decompression work is hard to argue against.
+zstd makes both parts faster.
+A smaller image means less data to download, and faster decompression means the layers are ready sooner.
+The `docker load` above was already 18 % faster, without any network in between. On a real pull, the smaller download comes on top.
+
+For me, this is the part that matters most. Not the saved registry storage, but **Pods that start sooner**.
 
 ## Building zstd images with BuildKit
 
