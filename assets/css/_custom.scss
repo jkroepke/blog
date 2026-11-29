@@ -288,3 +288,20 @@ $kubernetes-blue-hover: #2456c4;
     color: #b39dff;
   }
 }
+
+// ==============================
+// Header logo
+// ==============================
+// The black and white avatar (the favicon) as a circle left of the site
+// title. A pseudo-element, not params.header.title.logo: the theme gives that
+// image the file name as alt text, and screen readers would read it out.
+.header-title > a::before {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-inline-end: .4rem;
+  vertical-align: text-bottom;
+  border-radius: 50%;
+  background: #fff url("/favicon-96x96.png") center / cover no-repeat;
+}
