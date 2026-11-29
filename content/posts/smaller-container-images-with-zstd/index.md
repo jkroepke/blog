@@ -15,7 +15,7 @@ To join a real node, you start a container with a kubelet and containerd. Nobody
 
 Removing unused tools and stripping binaries helped, as expected.
 What surprised me was one line in the build workflow: switching the layer compression from gzip to zstd.
-The image became about 20 % smaller. Without changing a single file inside it.
+**The image became about 20 % smaller.** Without changing a single file inside it.
 
 So this is not one of the classic image optimization guides, where you put all `RUN` lines into one layer or pick a smaller base image.
 Those change what is inside the image.
@@ -23,7 +23,7 @@ Here, the content stays the same. Instead, we tell our build engine to use a mor
 
 zstd has been part of the OCI image specification for years. So why is almost every image I pull still gzip?
 
-I could not find a good reason. For images that you build and run yourself, I think zstd should be the default.
+I could not find a good reason. For images that you build and run yourself, I think **zstd should be the default**.
 
 ## How image layers are compressed
 
@@ -88,13 +88,13 @@ with the same Go decoders that containerd uses: `compress/gzip` from the standar
 
 Three things stand out for me.
 
-gzip level 9 is not worth it. It needs three to four times the CPU of the default level and saves less than 1 %. Tuning gzip does not help. Switching does.
+**gzip level 9 is not worth it.** It needs three to four times the CPU of the default level and saves less than 1 %. Tuning gzip does not help. Switching does.
 
 The default zstd setting compresses about four times faster than the default gzip setting, and the result is still 10 % smaller.
 Level 19 needs around 15 seconds more than gzip for all three images and makes them 21 % smaller.
 For me, that is an easy trade in a CI pipeline.
 
-The bigger difference is decompression. zstd decompresses about six times faster than gzip, and the level does not matter for that.
+The bigger difference is decompression. **zstd decompresses about six times faster than gzip**, and the level does not matter for that.
 The higher level is paid once in CI, not on every node that pulls the image.
 
 You may notice that level 19 is not as small as you would expect from the `zstd` command-line tool.
@@ -170,7 +170,7 @@ I built the same image twice, first with gzip and then with `compression=zstd`.
 The second export still contained a `tar+gzip` layer with exactly the same digest as before. Only `force-compression=true` converted it.
 
 The tricky part is the base image. In a typical application image, it holds most of the bytes.
-Without `force-compression=true`, you can end up with an image that is still mostly gzip, while the build script says zstd.
+Without `force-compression=true`, you can end up with **an image that is still mostly gzip, while the build script says zstd**.
 
 ### Trap 2: the compression level is not part of the cache key
 
@@ -242,7 +242,7 @@ If you verify signatures, sign the converted image again with your own key. The 
 ## Who can pull zstd images
 
 Here the media type comes back.
-A client either understands `tar+zstd`, or the pull fails with an error about an unsupported media type. There is no automatic fallback to gzip.
+A client either understands `tar+zstd`, or the pull fails with an error about an unsupported media type. **There is no automatic fallback to gzip.**
 
 | Component                | zstd support                                                                     |
 |--------------------------|----------------------------------------------------------------------------------|
@@ -256,7 +256,7 @@ Kubernetes itself does not care about the compression.
 The kubelet never touches layers. The container runtime does.
 Current Kubernetes distributions ship containerd 1.7 or 2.x, or a current CRI-O, and all of them pull zstd images.
 
-So the clusters are not the problem. The tools around them are:
+So the clusters are not the problem. **The tools around them are:**
 
 - CI runners and developer machines that still run a Docker Engine older than 23.0.
 - Security scanners, SBOM tools, and admission controllers that download and unpack layers themselves. Current versions of the common tools support zstd, but check the version you actually run, not the latest release.
