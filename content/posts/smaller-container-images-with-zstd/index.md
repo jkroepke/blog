@@ -260,7 +260,7 @@ So the clusters are not the problem. **The tools around them are:**
 
 - CI runners and developer machines that still run a Docker Engine older than 23.0.
 - Security scanners, SBOM tools, and admission controllers that download and unpack layers themselves. Current versions of the common tools support zstd, but check the version you actually run, not the latest release.
-- Lazy pulling: eStargz and SOCI are built around gzip. If you depend on them, zstd is not a drop-in replacement. On CRI-O and Podman, `zstd:chunked` gives you lazy pulling with zstd.
+- Lazy pulling: eStargz and SOCI are built around gzip. If you depend on them, zstd is not a drop-in replacement. More on that below.
 - Registries store blobs and usually do not look at the media type. Docker Hub, GHCR, ECR, ACR, Google Artifact Registry, Quay, and Harbor all serve zstd images. Very old self-hosted registries and proxies with a media type allowlist can be an exception.
 
 ## When I would not use zstd
@@ -275,6 +275,15 @@ Very small images are the other case. A 10 MB distroless image with a single Go 
 Switching does not hurt, but do not expect a visible difference.
 
 For internal images that run on your own clusters, I see no reason to wait.
+
+## What about eStargz?
+
+[eStargz](https://github.com/containerd/stargz-snapshotter/blob/main/docs/estargz.md) is a gzip layer with an index of its files, so a node with the stargz snapshotter can start the container before the whole image is downloaded and fetch the other files on demand. This is called lazy pulling.
+
+The zstd alternative is `zstd:chunked`, which I mentioned in the Podman section. CRI-O and Podman can already pull it lazily.
+BuildKit cannot build it yet. `compression=estargz` is always gzip, so with BuildKit you have to choose between lazy pulling and zstd.
+
+I would not wait for it. Lazy pulling needs a special snapshotter on every node, and I think it is still a niche. If you do not use it today, zstd costs you nothing here.
 
 ## My current approach
 
