@@ -307,7 +307,8 @@ $kubernetes-blue-hover: #2456c4;
   vertical-align: -.375em;
   vertical-align: calc(.5cap - .75em);
   border-radius: 50%;
-  background: #fff url("/favicon-96x96.png") center / cover no-repeat;
+  // The favicon as WebP: 2 instead of 9.5 KB.
+  background: #fff url("/logo.webp") center / cover no-repeat;
 }
 
 // ==============================

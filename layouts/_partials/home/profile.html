@@ -1,0 +1,64 @@
+{{- /* Override of LoveIt layouts/_partials/home/profile.html: the disclaimer is a paragraph, not an h3 (the posts below are h2, so an h3 skipped a level), and the avatar gets 1x, 2x and 3x copies of its displayed size and the name as alt text (LoveIt: the file name). Diff against upstream on every theme bump. */ -}}
+{{- $profile := .Site.Params.home.profile -}}
+<div class="home-profile">
+    {{- $avatar := $profile.avatarURL -}}
+    {{- with $profile.gravatarEmail -}}
+        {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
+    {{- end -}}
+    {{- if $avatar -}}
+        {{- $sizes := cond (ne .Site.Params.home.posts.enable false) "6rem" "8rem" -}}
+        {{- $image := dict "Src" $avatar "Alt" $profile.title "Resources" .Resources "Eager" true "Sizes" $sizes "Widths" (cond (eq $sizes "6rem") (slice 96 192 288) (slice 128 256 384)) -}}
+        <div class="home-avatar">
+            {{- $menus := $.Site.Menus.main | default slice -}}
+            {{- with index $menus 0 -}}
+                {{- $url := .URL | relLangURL -}}
+                {{- with .Page -}}
+                    {{- $url = .RelPermalink -}}
+                {{- end -}}
+                <a href="{{ $url }}"{{ with .Title | default .Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
+                    {{- partial "plugin/img.html" $image -}}
+                </a>
+            {{- else -}}
+                {{- partial "plugin/img.html" $image -}}
+            {{- end -}}
+        </div>
+    {{- end -}}
+
+    {{- with $profile.title -}}
+        <h1 class="home-title">
+            {{- . | safeHTML -}}
+        </h1>
+    {{- end -}}
+
+    {{- with $profile.subtitle -}}
+        <div class="home-subtitle">
+            {{- if $profile.typeit -}}
+                {{- $id := dict "Content" . "Scratch" $.Scratch | partial "function/id.html" -}}
+                <div id="{{ $id }}" class="typeit"></div>
+                {{- dict $id (slice $id) | dict "typeitMap" | merge ($.Scratch.Get "this") | $.Scratch.Set "this" -}}
+            {{- else -}}
+                {{- . | safeHTML -}}
+            {{- end -}}
+        </div>
+    {{- end -}}
+
+    {{- with $profile.extra -}}
+        <p class="home-extra{{ if not $profile.extraItalic }} no-italic{{ end }}">
+            {{- . | safeHTML -}}
+        </p>
+    {{- end -}}
+
+    {{- if $profile.social -}}
+        <div class="links">
+            {{- range partial "function/social.html" . -}}
+                {{- partial "plugin/social.html" . -}}
+            {{- end -}}
+        </div>
+    {{- end -}}
+
+    {{- with $profile.disclaimer -}}
+        <p class="home-disclaimer">
+            {{- . | safeHTML -}}
+        </p>
+    {{- end -}}
+</div>

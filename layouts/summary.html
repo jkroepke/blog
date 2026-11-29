@@ -1,4 +1,4 @@
-{{- /* Override of LoveIt layouts/summary.html: the post title is an h2, because the home page and the lists have their own h1. Diff against upstream on every theme bump. */ -}}
+{{- /* Override of LoveIt layouts/summary.html: the post title is an h2, because the home page and the lists have their own h1; the image has the post title as alt text (LoveIt: the file name), and the newest post loads it eagerly. Diff against upstream on every theme bump. */ -}}
 {{- $params := .Params | merge .Site.Params.page -}}
 
 <article class="single summary" itemscope itemtype="https://schema.org/Article">
@@ -10,10 +10,16 @@
     {{- with .Resources.GetMatch "featured-image-preview" -}}
         {{- $image = .Name -}}
     {{- end -}}
+    {{- /* The image of the newest post is the largest element of the first screen of the home page: load it at once, with high priority. Only the home page renders summaries. */ -}}
+    {{- $homePages := where (partialCached "function/home-pages.html" site.Home) "Params.hiddenfromhomepage" "!=" true -}}
+    {{- $eager := false -}}
+    {{- with index $homePages 0 -}}
+        {{- $eager = eq .RelPermalink $.RelPermalink -}}
+    {{- end -}}
     {{- with $image -}}
         <div class="featured-image-preview">
             <a href="{{ $.RelPermalink }}">
-                {{- dict "Src" . "Title" $.Description "Resources" $.Resources | partial "plugin/img.html" -}}
+                {{- dict "Src" . "Alt" $.Title "Title" $.Description "Resources" $.Resources "Eager" $eager | partial "plugin/img.html" -}}
             </a>
         </div>
     {{- end -}}
