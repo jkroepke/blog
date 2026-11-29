@@ -32,11 +32,11 @@ enableEmoji = true
   [imaging.jpeg]
     quality = 75
   # Lossy WebP for all images: lossless was larger for every image of the blog
-  # (photos and illustrations 85-95 %, screenshots about half), and q85 keeps
-  # the text of screenshots sharp.
+  # (photos and illustrations 85-95 %, screenshots about half). q80 keeps the
+  # text of screenshots sharp; header photos are ~17 % smaller than at q85.
   [imaging.webp]
     compression = 'lossy'
-    quality = 85
+    quality = 80
   [imaging.avif]
     compression = 'lossless'
     quality = 75
@@ -159,7 +159,9 @@ enableEmoji = true
   # Widths of the WebP copies in the srcset of content images (layouts/_partials/plugin/img.html).
   # LoveIt makes one 800 px copy and then falls back to the original PNG on wide or dense screens.
   [params.image]
-    widths = [480, 768, 1024, 1440, 1920, 2560]
+    # 1080 and 2160 are the content column (1080 px on wide screens) at 1x and 2x;
+    # with 1024, a 1x desktop screen loaded the 1440 copy.
+    widths = [480, 768, 1080, 1440, 1920, 2160]
 
   [params.search]
     enable = true
