@@ -305,3 +305,21 @@ $kubernetes-blue-hover: #2456c4;
   border-radius: 50%;
   background: #fff url("/favicon-96x96.png") center / cover no-repeat;
 }
+
+// ==============================
+// Caption under the featured image (layouts/posts/single.html)
+// ==============================
+.single .featured-image .featured-image-caption {
+  margin: .4rem 0 0;
+  font-size: .8rem;
+  text-align: center;
+  color: $global-font-secondary-color;
+
+  [theme=dark] & {
+    color: $global-font-secondary-color-dark;
+  }
+
+  a {
+    color: inherit;
+  }
+}
