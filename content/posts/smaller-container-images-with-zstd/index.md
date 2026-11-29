@@ -5,6 +5,7 @@ description = 'Image layers are still gzip by default. With zstd, my images beca
 categories = ['Kubernetes']
 tags = ['Docker', 'BuildKit', 'containerd', 'Kubernetes', 'zstd', 'Container Images']
 featuredImage = 'images/header.jpg'
+featuredImageCaption = 'Photo by [James Wheeler](https://www.pexels.com/@souvenirpixels/) on [Pexels](https://www.pexels.com/photo/passing-train-on-the-tracks-1598075/)'
 +++
 
 Do you know how the layers of your container images are compressed?
