@@ -93,7 +93,7 @@ For me, that is an easy trade in a CI pipeline.
 The bigger difference is decompression. zstd decompresses about six times faster than gzip, and the level does not matter for that.
 The higher level is paid once in CI, not on every node that pulls the image.
 
-You may notice that level 19 is not as small as you would expect from the `zstd` command line tool.
+You may notice that level 19 is not as small as you would expect from the `zstd` command-line tool.
 BuildKit does not use libzstd. It uses the pure Go encoder from klauspost/compress, which maps the zstd levels to four internal speed modes.
 All levels above 10 end up in its "best" mode, which is roughly comparable to zstd level 11.
 
@@ -246,7 +246,7 @@ A client either understands `tar+zstd`, or the pull fails with an error about an
 | containerd               | since [1.5](https://github.com/containerd/containerd/releases/tag/v1.5.0) (2021) |
 | CRI-O, Podman, Buildah   | via containers/image for years, including `zstd:chunked`                         |
 | Docker Engine            | since [23.0](https://docs.docker.com/engine/release-notes/23.0/) (2023)          |
-| BuildKit / docker buildx | `compression=zstd` in the image exporter                                         |
+| BuildKit / Docker Buildx | `compression=zstd` in the image exporter                                         |
 
 Kubernetes itself does not care about the compression.
 The kubelet never touches layers. The container runtime does.
