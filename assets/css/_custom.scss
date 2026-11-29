@@ -301,7 +301,11 @@ $kubernetes-blue-hover: #2456c4;
   width: 1.5em;
   height: 1.5em;
   margin-inline-end: .4rem;
-  vertical-align: text-bottom;
+  // Centre the circle on the capital letters of the title: its middle sits
+  // half a cap height above the baseline. The em value fits the title font,
+  // for browsers without the cap unit.
+  vertical-align: -.375em;
+  vertical-align: calc(.5cap - .75em);
   border-radius: 50%;
   background: #fff url("/favicon-96x96.png") center / cover no-repeat;
 }
