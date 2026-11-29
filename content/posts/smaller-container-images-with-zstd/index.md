@@ -98,7 +98,7 @@ The bigger difference is decompression. **zstd decompresses about six times fast
 The higher level is paid once in CI, not on every node that pulls the image.
 
 You may notice that level 19 is not as small as you would expect from the `zstd` command-line tool.
-BuildKit does not use libzstd. It uses the pure Go encoder from klauspost/compress, which maps the zstd levels to four internal speed modes.
+BuildKit does not use libzstd. It uses the pure Go encoder from [klauspost/compress](https://github.com/klauspost/compress/tree/master/zstd), which maps the zstd levels to four internal speed modes.
 All levels above 10 end up in its "best" mode, which is roughly comparable to zstd level 11.
 
 I also loaded the `postgres:17` image into Docker with the containerd image store (`docker load`, three runs each, on a linux/amd64 VM).
