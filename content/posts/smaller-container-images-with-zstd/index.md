@@ -1,6 +1,6 @@
 +++
 date = '2026-11-29T10:00:00+01:00'
-title = 'Smaller Container Images with zstd Instead of gzip'
+title = 'Smaller Container Images with zstd!'
 description = 'Image layers are still gzip by default. With zstd, my images became 10 to 21 % smaller and unpacked six times faster. How to build them, and the BuildKit cache traps.'
 categories = ['Kubernetes']
 tags = ['Docker', 'BuildKit', 'containerd', 'Kubernetes', 'zstd', 'Container Images']
@@ -16,6 +16,10 @@ To join a real node, you start a container with a kubelet and containerd. Nobody
 Removing unused tools and stripping binaries helped, as expected.
 What surprised me was one line in the build workflow: switching the layer compression from gzip to zstd.
 The image became about 20 % smaller. Without changing a single file inside it.
+
+So this is not one of the classic image optimization guides, where you put all `RUN` lines into one layer or pick a smaller base image.
+Those change what is inside the image.
+Here, the content stays the same. Instead, we tell our build engine to use a more efficient compression.
 
 zstd has been part of the OCI image specification for years. So why is almost every image I pull still gzip?
 
