@@ -23,7 +23,7 @@ I don't think the protocol is the problem of OpenVPN. It is stable, fast enough,
 For years, there were three ways to connect OpenVPN to the rest of the company. None of them is good today.
 
 | | Client certificates | RADIUS or LDAP | Enterprise VPN products | openvpn-auth-oauth2 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Connected to the identity provider | No | Only to an on-premises directory | Yes | Yes |
 | Works with cloud-only Entra ID | - | No | Yes | Yes |
 | MFA | No | OTP in the password field, at best | Yes | Whatever the identity provider enforces |
