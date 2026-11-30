@@ -4,6 +4,8 @@ title = 'DNS Hijacking in Kubernetes'
 description = 'Anyone who can create namespaces and Services can redirect cluster traffic, no exploit needed. How DNS search paths and ndots allow it, and how to stop it.'
 categories = ['Kubernetes']
 tags = ['DNS', 'Kubernetes', 'Security']
+featuredImage = 'images/header.jpg'
+featuredImageCaption = 'Photo by [Ian Taylor](https://unsplash.com/@carrier_lost) on [Unsplash](https://unsplash.com/photos/jOqJbvo1P9g)'
 +++
 
 Kubernetes DNS provides a streamlined way for pods to discover one another using short, user-friendly names,

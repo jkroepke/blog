@@ -324,7 +324,10 @@ $kubernetes-blue-hover: #2456c4;
     color: $global-font-secondary-color-dark;
   }
 
+  // Underlined so the credit links read as links in the muted caption colour.
   a {
     color: inherit;
+    text-decoration: underline;
+    text-underline-offset: .15em;
   }
 }
