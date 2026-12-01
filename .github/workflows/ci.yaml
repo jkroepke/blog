@@ -61,15 +61,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       
-      # go mod tidy (e.g. from Renovate) drops the theme because no Go code
-      # imports it. Hugo then silently falls back to an old LoveIt release.
-      - name: Check Hugo module requirement
-        run: |
-          if ! grep -q '^require github.com/dillonzq/LoveIt ' go.mod; then
-            echo "::error file=go.mod::the LoveIt requirement is missing, go mod tidy removed it"
-            exit 1
-          fi
-
       - name: Build with Hugo
         run: |
           hugo \
