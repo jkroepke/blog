@@ -8,7 +8,7 @@ Project overview
 - Content lives under `content/`.
 - Layouts and templates under `layouts/` and `partials/`.
 - Static assets (images, webmanifest, favicons) under `static/` and `assets/` for SCSS or preprocessed assets.
-- Generated site output is `public/` (committed in this repo). Be conservative when modifying `public/`; prefer changes to source files that generate `public/`.
+- Generated site output is `public/` (committed in this repository). Be conservative when modifying `public/`; prefer changes to source files that generate `public/`.
 - The LoveIt theme is a Hugo module, pinned to a commit in the `[module]` section of `hugo.toml`. There is no `go.mod`; Hugo needs `go` and `git` on PATH to download the theme.
 
 Writing voice & audience
@@ -16,7 +16,7 @@ Writing voice & audience
 - Primary audience: engineers and operators (SREs, DevOps engineers, platform engineers, Kubernetes users). Assume readers understand basic cloud and Kubernetes concepts.
 - Topics to prioritize: Kubernetes, Cloud (AWS/GCP/Azure patterns), DevOps, CI/CD, observability, security for cloud-native systems, Helm, operators, and infrastructure automation.
 - Tone and style guidance for Copilot when drafting content:
-  - Use clear, concise sentences. Prefer short paragraphs and bullet lists for steps or tradeoffs.
+  - Use clear, concise sentences. Prefer short paragraphs and bullet lists for steps or trade-offs.
   - Be authoritative: back claims with concise reasoning, configuration examples, or references to official docs when appropriate.
   - Be technical: include concrete commands, YAML/config examples, and minimal reproducible snippets. Avoid hand-wavy statements.
   - Keep it focused: each post should have a single main idea or outcome (problem + cause + solution + caveats).
@@ -31,13 +31,13 @@ Recommended blog post structure Copilot should follow
 - Walkthrough (steps or explanation): include commands, YAML, and clear rationale. Use numbered steps when sequential.
 - Example: provide a minimal, copy-pasteable configuration or script.
 - Operational notes: monitoring, alerting, upgrade considerations, performance implications.
-- Caveats & Alternatives: limitations and tradeoffs.
+- Caveats & Alternatives: limitations and trade-offs.
 - Conclusion & next steps: recap and actionable next steps (links to docs or further reading).
 
 Guidance for code and examples
 - Keep examples small and runnable. For Kubernetes YAML, prefer API versions and fields valid for current stable Kubernetes (note: if unsure, state the tested Kubernetes version in the post).
 - Use monospace for configuration names and code blocks for commands.
-- Prefix commands with shell hints (bash/zsh) and include expected output or verification commands.
+- Prefix commands with shell hints (Bash/Zsh) and include expected output or verification commands.
 - If a post includes scripts or tools, suggest how to test them locally (e.g., `kubectl apply -f -` with a heredoc, or `kind`/`minikube` notes for local clusters).
 - Cite or link to upstream docs when recommending specific flags or behaviors (e.g., link to Kubernetes docs, cloud provider docs, or Helm charts).
 
@@ -51,7 +51,7 @@ Editorial checks Copilot should perform before proposing a draft PR
 What Copilot should assume
 - Primary language: Hugo flavored Markdown (Goldmark) + Hugo templates; secondary: Go (for possible short utilities), SCSS/CSS, and JavaScript.
 - Hugo is the primary build tool. Assume contributors will run Hugo locally to preview and build.
-- The repo occasionally stores the generated `public/` directory. Prefer editing source files and then running Hugo to regenerate output. Do not directly hand-edit `public/` unless the change must be made there and cannot be generated.
+- The repository occasionally stores the generated `public/` directory. Prefer editing source files and then running Hugo to regenerate output. Do not directly hand-edit `public/` unless the change must be made there and cannot be generated.
 
 Editing guidance and conventions
 - Content edits: make changes under `content/` and associated `assets/` and `static/` files.
@@ -59,7 +59,7 @@ Editing guidance and conventions
 - Static assets: add images to `static/` or `assets/` (depending on whether they should be processed by Hugo Pipes). Optimize images where reasonable (small lossless compression) and avoid massively large images.
 - CSS/SCSS: see `assets/css/_override.scss` for overrides. If adding SCSS, follow the repository's existing structure and keep imports minimal.
 - Go code (if present): format with `gofmt` and run `go vet`/`go test` as applicable.
-- Keep commits small and focused. Include a short, descriptive commit message and reference the area changed (e.g., content/posts, layouts/partials, assets/css).
+- Keep commits small and focused. Include a short, descriptive commit message and reference the area changed (e.g., `content/posts`, `layouts/partials`, `assets/css`).
 
 Linting and formatting
 - Markdown: run a Markdown linter if available (e.g., `markdownlint`), and ensure headings and front matter are consistent.
@@ -97,7 +97,7 @@ When suggesting code or file changes, Copilot should
 - Keep changes minimal and reversible; avoid large unrelated refactors without prior discussion.
 
 If uncertain about a change
-- Ask for clarification in the PR description. Provide options and the tradeoffs.
+- Ask for clarification in the PR description. Provide options and the trade-offs.
 - If a change affects the site build or deployment, include exact commands to validate locally.
 
 Contact and additional context
