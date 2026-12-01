@@ -1,6 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>jkroepke/renovate-config:github-action"],
+  "customManagers": [
+    {
+      "description": "Hugo modules in hugo.toml: pinned to a commit, with the tag in a comment after it.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^hugo\\.toml$/"],
+      "matchStrings": [
+        "path = \"github\\.com/(?<depName>[^/\"]+/[^/\"]+)\"\\s+version = \"(?<currentDigest>[a-f0-9]{40})\" # (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "github-tags"
+    }
+  ],
   "packageRules": [
     {
       "description": "Tabernetes is my own project, so its releases need no waiting period and get a pull request of their own.",

@@ -9,7 +9,7 @@ Project overview
 - Layouts and templates under `layouts/` and `partials/`.
 - Static assets (images, webmanifest, favicons) under `static/` and `assets/` for SCSS or preprocessed assets.
 - Generated site output is `public/` (committed in this repo). Be conservative when modifying `public/`; prefer changes to source files that generate `public/`.
-- There is a `go.mod` file because some site components or theme code may use Go modules; format/verify any Go code with standard Go tooling.
+- The LoveIt theme is a Hugo module, pinned to a commit in the `[module]` section of `hugo.toml`. There is no `go.mod`; Hugo needs `go` and `git` on PATH to download the theme.
 
 Writing voice & audience
 - The author persona: SRE / Cloud Architect. Write as the owner would: clean, focused, authoritative, and highly technical.
