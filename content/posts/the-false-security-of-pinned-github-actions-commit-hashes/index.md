@@ -132,11 +132,18 @@ The policy does not check where the specific commit code comes from.
 This means a bad person can use their own code even in a very secure company.
 
 ## Looking Ahead: A Future Fix from GitHub
-A future solution for this problem has a place on the horizon. GitHub plans to fix this issue by using [immutable actions](https://github.com/actions/publish-immutable-action). The company plans for this new system to reach general availability (GA) by the [end of 2025](https://github.com/github/roadmap/issues/592).
 
-Instead of a Git repository as the source, actions will get published as immutable OCI containers to the GitHub Container Registry. They will also include [provenance attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations). The new tags and namespaces will have an immutable nature as well.
+~~A future solution for this problem has a place on the horizon. GitHub plans to fix this issue by using [immutable actions](https://github.com/actions/publish-immutable-action). The company plans for this new system to reach general availability (GA) by the [end of 2025](https://github.com/github/roadmap/issues/592).~~
 
-Once this feature reaches GA, the current best practices will no longer apply. Because tags will provide a safe source, the practice of pinning to a commit hash will not provide the best way to secure a workflow.
+~~Instead of a Git repository as the source, actions will get published as immutable OCI containers to the GitHub Container Registry. They will also include [provenance attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations). The new tags and namespaces will have an immutable nature as well.~~
+
+~~Once this feature reaches GA, the current best practices will no longer apply. Because tags will provide a safe source, the practice of pinning to a commit hash will not provide the best way to secure a workflow.~~
+
+**Update:** This fix did not arrive. In December 2025, GitHub closed the [roadmap item for immutable actions](https://github.com/github/roadmap/issues/592) as "not planned" and removed it from the roadmap.
+The team wants to build on [immutable releases](https://github.blog/changelog/2025-08-26-releases-now-support-immutability-in-public-preview/) instead.
+
+Immutable releases stop an author from moving a tag after a release. That helps with tags, but it does not change what this post shows: a commit hash still says nothing about the repository it comes from.
+So pinning to a commit hash stays the best practice, and checking where that hash comes from stays my job and yours.
 
 ## How to stay safe
 
