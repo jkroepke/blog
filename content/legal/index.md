@@ -15,7 +15,7 @@ Germany
 
 ## Contact
 
-E-mail: mail at jkroepke.de
+Email: mail at jkroepke.de
 
 ## Responsible for the content
 

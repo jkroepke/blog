@@ -15,7 +15,7 @@ Zur Finie 2
 
 Germany
 
-E-mail: mail at jkroepke.de
+Email: mail at jkroepke.de
 
 ## Hosting on GitHub Pages
 
@@ -56,7 +56,7 @@ You can stop Google Analytics on this site in several ways:
 ## Cookies and browser storage of the site itself
 
 * **Cookie notice:** when you click "Got it!" in the cookie notice, the site sets the cookie `cookieconsent_status` for one year, so the notice does not show again.
-* **Theme:** when you switch between the light and the dark theme, your browser keeps the choice in its local storage. It is not sent anywhere.
+* **Theme:** when you switch between the light and the dark theme, your browser keeps the choice in its `localStorage`. It is not sent anywhere.
 
 The search of the site runs in your browser. Your search terms are not sent to a server.
 
@@ -74,7 +74,7 @@ The legal basis is Art. 6 (1) (f) GDPR: these connections are needed to provide 
 
 ## Links to other sites
 
-Posts link to other websites, and the share buttons under a post are plain links. No data goes to these sites before you click a link. After that, the privacy policy of that site applies.
+Posts link to other sites, and the share buttons under a post are plain links. No data goes to these sites before you click a link. After that, the privacy policy of that site applies.
 
 Some posts contain affiliate links, which are marked in the post. Such a link goes through the affiliate network Awin, which sets a cookie when you click it, so that a purchase can be assigned to this blog.
 
@@ -89,6 +89,6 @@ Under the GDPR, you have the right to:
 * receive your data in a portable format (Art. 20)
 * object to processing that is based on a legitimate interest (Art. 21)
 
-Write to the e-mail address above. Please note that I hold almost no data myself: the server logs are at GitHub, and the analytics data is at Google.
+Write to the email address above. Please note that I hold almost no data myself: the server logs are at GitHub, and the analytics data is at Google.
 
 You also have the right to complain to a data protection authority. The authority responsible for me is [Der Landesbeauftragte für den Datenschutz Niedersachsen](https://www.lfd.niedersachsen.de/).
