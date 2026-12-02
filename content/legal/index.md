@@ -1,7 +1,9 @@
-# Legal notice
-A legal notice serves as an official declaration that outlines rights, obligations, and terms of engagement with us as a business and our website.
++++
+title = 'Legal Notice'
+description = 'Legal notice (Impressum) of the personal blog of Jan-Otto Kröpke, with the information required by Section 5 of the German Digital Services Act (DDG).'
++++
 
-# Information pursuant to Sect. 5 German Telemedia Act (TMG)
+## Information pursuant to Section 5 of the German Digital Services Act (DDG)
 
 Jan-Otto Kröpke
 
@@ -9,16 +11,16 @@ Zur Finie 2
 
 31832 Springe
 
-# Contact
+Germany
 
-E-mail: mail at jkroepke.de
+## Contact
 
-# EU dispute resolution
+Email: mail at jkroepke.de
 
-The European Commission provides a platform for online dispute resolution (ODR): https://ec.europa.eu/consumers/odr/.
+## Responsible for the content
 
-My e-mail address can be found above in the site notice.
+Jan-Otto Kröpke, address as above.
 
-# Privacy Policy
+## Privacy policy
 
-See [Privacy Policy](/privacy/)
+See the [Privacy Policy](/privacy/).
