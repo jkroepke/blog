@@ -10,6 +10,11 @@ on:
 
   workflow_dispatch:
 
+  # A monthly rebuild, so posts with a date in the future appear without a
+  # push.
+  schedule:
+    - cron: '17 4 1 * *'
+
 permissions: {}
 
 # One run per branch at a time, so pull requests do not queue behind each
@@ -87,6 +92,8 @@ jobs:
           path: ./public
 
   lint:
+    # A scheduled run has no changes to lint.
+    if: github.event_name != 'schedule'
     name: Lint
     runs-on: ubuntu-26.04
     permissions:
