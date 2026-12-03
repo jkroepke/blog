@@ -1,6 +1,6 @@
 +++
 title = 'Privacy Policy'
-description = 'What data this blog processes: GitHub Pages server logs, Google Analytics, a few cookies, and what the Tabernetes demo stores in your browser.'
+description = 'What data this blog processes: GitHub Pages server logs, Google Analytics after your consent, and what the Tabernetes demo stores in your browser.'
 +++
 
 This is a personal blog. It has no accounts, no comments, no newsletter and no contact form. This page explains which data is still processed when you read it, and what you can do about it.
@@ -34,9 +34,11 @@ All scripts, styles, fonts and images of the pages come from jkroepke.de itself.
 
 ## Google Analytics
 
-The site uses Google Analytics 4, a web analytics service of Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. I use it to see which posts are read and where readers come from.
+The site uses Google Analytics 4, a web analytics service of Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland, but only if you agree. I use it to see which posts are read and where readers come from.
 
-Google Analytics loads on every page, unless your browser sends a "Do Not Track" signal. It sets these cookies:
+When you open the site for the first time, a banner asks whether you allow visitor statistics with Google Analytics. Until you click "Allow", your browser does not load anything from Google and no cookie is set. If you click "No, thanks", nothing is loaded either.
+
+After "Allow", your browser loads Google Analytics, and it sets these cookies:
 
 | Cookie           | Purpose                      | Lifetime |
 |------------------|------------------------------|----------|
@@ -44,19 +46,20 @@ Google Analytics loads on every page, unless your browser sends a "Do Not Track"
 | `_ga_8VP248SLLT` | Keeps the state of a session | 2 years  |
 
 Google receives the address of the page, the referrer, information about your browser and device, and your IP address. Google Analytics 4 uses the IP address to derive a rough location and does not store it. The data is tied to the cookie ID, not to your name, and I cannot identify you with it.
+Advertising features are off: the site tells Google that the data may not be used for ads or personalisation.
 Google deletes the data of single page views and other events after 2 months. It deletes the data about a visitor after 14 months without a new visit, because every visit starts this period again.
 
 Google may process the data on servers in the USA. Google LLC is certified under the EU-U.S. Data Privacy Framework. More details are in the [Google Privacy Policy](https://policies.google.com/privacy).
 
-You can stop Google Analytics on this site in several ways:
+The legal basis is your consent: Art. 6 (1) (a) GDPR for the processing, and § 25 (1) TDDDG for storing and reading the cookies in your browser.
 
-* Turn on "Do Not Track" in your browser. The site then does not start Google Analytics.
-* Install the [Google Analytics opt-out browser add-on](https://tools.google.com/dlpage/gaoptout?hl=en).
-* Block or delete the cookies of jkroepke.de in your browser, or use a content blocker.
+### Cookie settings
+
+You can withdraw your consent at any time, as easily as you gave it: open the [cookie settings](#cookie-settings) (the link is also at the bottom of every page) and click "No, thanks". The site then stops Google Analytics and deletes its cookies. The withdrawal does not affect the lawfulness of the processing before it.
 
 ## Cookies and browser storage of the site itself
 
-* **Cookie notice:** when you click "Got it!" in the cookie notice, the site sets the cookie `cookieconsent_status` for one year, so the notice does not show again.
+* **Your choice about Google Analytics:** your browser keeps "Allow" or "No, thanks" in its `localStorage` under the key `analytics-consent`, so the banner does not ask again. It is not sent anywhere. The legal basis is § 25 (2) No. 2 TDDDG: without it, the site could not remember your choice.
 * **Theme:** when you switch between the light and the dark theme, your browser keeps the choice in its `localStorage`. It is not sent anywhere.
 
 The search of the site runs in your browser. Your search terms are not sent to a server.

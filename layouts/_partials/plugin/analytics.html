@@ -1,0 +1,25 @@
+{{- /*
+    Overrides plugin/analytics.html of LoveIt v0.4.2 (only Google Analytics is used here).
+    LoveIt loads gtag.js on every page, before any consent. Here, gtag.js loads only after
+    the visitor accepts in the banner below (assets/js/consent.js), as § 25 TDDDG and the
+    GDPR require. Consent Mode v2 in basic mode: nothing of Google loads before the choice.
+*/ -}}
+{{- $analytics := .Scratch.Get "analytics" | default dict -}}
+{{- with $analytics.google.id -}}
+    {{- $fingerprint := $.Scratch.Get "fingerprint" -}}
+    <div id="consent" class="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+        <p id="consent-title" class="consent-title">Allow visitor statistics?</p>
+        <p id="consent-text" class="consent-text">
+            I'd like to see which posts you read, so I know what to write next. For this I use
+            Google Analytics: Google gets your IP address and data about your visit, also on
+            servers in the USA. Nothing is loaded unless you allow it, and you can change your
+            mind under "Cookie settings" at the bottom of every page.
+            <a href="{{ "privacy/#google-analytics" | relURL }}">Details</a>
+        </p>
+        <div class="consent-buttons">
+            <button type="button" class="consent-button" data-consent="denied">No, thanks</button>
+            <button type="button" class="consent-button" data-consent="granted">Allow</button>
+        </div>
+    </div>
+    {{- dict "Source" "js/consent.js" "Minify" true "Fingerprint" $fingerprint "Defer" true "Attr" (printf `data-ga-id="%v"` .) | partial "plugin/script.html" -}}
+{{- end -}}
