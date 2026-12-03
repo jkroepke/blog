@@ -165,7 +165,7 @@ enableEmoji = true
 
   [params.search]
     enable = true
-    type = "lunr"
+    type = "fuse"
 
   [params.home]
     [params.home.profile]
@@ -198,6 +198,9 @@ enableEmoji = true
     [params.page.code]
       # whether to show the copy button of the code block
       copy = true
+      # Line numbers stay on by default (LoveIt hides them since #1143);
+      # readers can still toggle them in the header of a code block.
+      lineNos = true
     [params.page.share]
       enable = true
       X = true
@@ -298,7 +301,9 @@ enableEmoji = true
 # an old LoveIt. A commit, not a tag: Hugo fetches straight from GitHub
 # without the checksum database, so a moved tag would go unnoticed.
 # Renovate updates the commit and the tag in the comment (renovate.json).
+# Until the next LoveIt release this follows master (fuse search without
+# Lunr, #1136); set the comment back to the tag when it is released.
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "fb50a8389da2b9d1d51ed4865e21fe2e3f474c55" # v0.4.2
+    version = "4d1d53544e50b30b15b62ead469e507bdc7372fc" # master

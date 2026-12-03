@@ -1,4 +1,4 @@
-{{- /* Override of LoveIt layouts/posts/single.html (v0.4.2): renders the featured image as a figure with a figcaption (front matter featuredImageCaption, Markdown), for example the credit of a photo. Diff against upstream on every theme bump. */ -}}
+{{- /* Override of LoveIt layouts/posts/single.html (master 4d1d535): renders the featured image as a figure with a figcaption (front matter featuredImageCaption, Markdown), for example the credit of a photo. Diff against upstream on every theme bump. */ -}}
 {{- define "title" }}{{ .Title }} - {{ .Site.Title }}{{ end -}}
 
 {{- define "content" -}}
@@ -53,12 +53,41 @@
                 {{ dict "Class" "fas fa-pencil-alt" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
                 {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
                 {{- $comment := .Scratch.Get "comment" | default dict -}}
-                {{- if $comment.enable | and $comment.valine.enable | and $comment.valine.visitor -}}
+                {{- $valine := $comment.valine | default dict -}}
+                {{- $waline := $comment.waline | default dict -}}
+                {{- /* Each counts the views only where its element is on the page. */ -}}
+                {{- if and (eq $comment.type "valine") $valine.visitor -}}
                     <span id="{{ .RelPermalink }}" class="leancloud_visitors" data-flag-title="{{ .Title }}">
                         {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class=leancloud-visitors-count></span>&nbsp;{{ T "views" }}
                     </span>&nbsp;
                 {{- end -}}
+                {{- /* Waline fills in the counts of the current page and shows them; see assets/js/features/comment/waline.js. */ -}}
+                {{- if eq $comment.type "waline" -}}
+                    {{- if eq $waline.pageview true -}}
+                        <span class="waline-pageview" hidden>
+                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span data-count></span>&nbsp;{{ T "views" }}&nbsp;
+                        </span>
+                    {{- end -}}
+                    {{- if eq $waline.comment true -}}
+                        <span class="waline-comment" hidden>
+                            <a href="#comments">
+                                {{- dict "Class" "far fa-comment" | partial "plugin/icon.html" }}&nbsp;<span data-count></span>&nbsp;{{ T "comments" -}}
+                            </a>&nbsp;
+                        </span>
+                    {{- end -}}
+                {{- end -}}
             </div>
+            {{- /* A post published first elsewhere links to the original. */ -}}
+            {{- $canonical := partial "function/canonical.html" . -}}
+            {{- if and $params.linktocanonical (ne $canonical .Permalink) -}}
+                <div class="post-meta-line">
+                    <span class="post-canonical">
+                        {{- /* HTML escaping only, as in the canonical link of head/link.html. */ -}}
+                        {{- $link := printf `<a href="%s" rel="noopener noreferrer" target="_blank">%s</a>` (htmlEscape $canonical) (htmlEscape (urls.Parse $canonical).Host) -}}
+                        {{- dict "Class" "fas fa-globe" | partial "plugin/icon.html" -}}&nbsp;{{- dict "Link" $link | T "originallyPublishedAt" | safeHTML -}}
+                    </span>
+                </div>
+            {{- end -}}
         </div>
 
         {{- /* Featured image */ -}}

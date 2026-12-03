@@ -3,13 +3,23 @@
   "extends": ["github>jkroepke/renovate-config:github-action"],
   "customManagers": [
     {
-      "description": "Hugo modules in hugo.toml: pinned to a commit, with the tag in a comment after it.",
+      "description": "Hugo modules in hugo.toml pinned to a release: a commit, with the tag in a comment after it.",
       "customType": "regex",
       "managerFilePatterns": ["/^hugo\\.toml$/"],
       "matchStrings": [
-        "path = \"github\\.com/(?<depName>[^/\"]+/[^/\"]+)\"\\s+version = \"(?<currentDigest>[a-f0-9]{40})\" # (?<currentValue>\\S+)"
+        "path = \"github\\.com/(?<depName>[^/\"]+/[^/\"]+)\"\\s+version = \"(?<currentDigest>[a-f0-9]{40})\" # (?<currentValue>v\\d\\S*)"
       ],
       "datasourceTemplate": "github-tags"
+    },
+    {
+      "description": "Hugo modules in hugo.toml pinned to a commit of a branch, with the branch in a comment after it (LoveIt master until its next release).",
+      "customType": "regex",
+      "managerFilePatterns": ["/^hugo\\.toml$/"],
+      "matchStrings": [
+        "path = \"github\\.com/(?<depName>[^/\"]+/[^/\"]+)\"\\s+version = \"(?<currentDigest>[a-f0-9]{40})\" # (?<currentValue>master|main)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
     }
   ],
   "packageRules": [
@@ -18,6 +28,12 @@
       "matchPackageNames": ["jkroepke/tabernetes"],
       "groupName": "Tabernetes",
       "minimumReleaseAge": null
+    },
+    {
+      "description": "LoveIt master gets several commits a day: bump the pinned commit once a week.",
+      "matchDepNames": ["dillonzq/LoveIt"],
+      "matchUpdateTypes": ["digest"],
+      "schedule": ["* 0-5 * * 1"]
     }
   ]
 }
