@@ -1,6 +1,7 @@
 +++
 date = '2026-02-18T22:35:00+02:00'
 title = 'Handling Large Files and CRDs in Helm and the 1MB Release Limit'
+lightgallery = true
 description = 'Helm stores every release in a Kubernetes Secret, and Secrets have a 1 MiB limit. How to measure release size and keep CRD-heavy charts below it.'
 categories = ['Kubernetes']
 tags = ['Kubernetes', 'Helm']

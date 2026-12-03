@@ -191,7 +191,10 @@ enableEmoji = true
     RSS = true
 
   [params.page]
-    lightgallery = true
+    # lightGallery (~31 KB gzip of JS, 5 KB CSS) loads only on posts that set
+    # `lightgallery = true` in their front matter: posts with screenshots or
+    # diagrams. Without it, an image links to its large file.
+    lightgallery = false
     [params.page.code]
       # whether to show the copy button of the code block
       copy = true
