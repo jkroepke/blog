@@ -225,7 +225,7 @@ enableEmoji = true
       Telegram = false
 
   # Google Analytics loads only after consent: layouts/_partials/plugin/analytics.html
-  # shows the banner and assets/js/consent.js loads gtag.js after "Accept".
+  # shows the banner and assets/js/consent.js loads gtag.js after "Allow".
   # LoveIt's cookieconsent stays off: it is only a notice and does not block anything.
   [params.analytics]
     enable = true

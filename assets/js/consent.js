@@ -1,5 +1,5 @@
 // Opt-in for Google Analytics (layouts/_partials/plugin/analytics.html).
-// gtag.js loads only after "Accept". The choice stays in localStorage;
+// gtag.js loads only after "Allow". The choice stays in localStorage;
 // any link to "#cookie-settings" opens the banner again.
 (function () {
   var id = document.currentScript.dataset.gaId;

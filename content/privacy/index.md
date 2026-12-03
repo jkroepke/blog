@@ -36,9 +36,9 @@ All scripts, styles, fonts and images of the pages come from jkroepke.de itself.
 
 The site uses Google Analytics 4, a web analytics service of Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland, but only if you agree. I use it to see which posts are read and where readers come from.
 
-When you open the site for the first time, a banner asks whether you allow Google Analytics. Until you click "Accept", your browser does not load anything from Google and no cookie is set. If you click "Reject", nothing is loaded either.
+When you open the site for the first time, a banner asks whether you allow visitor statistics with Google Analytics. Until you click "Allow", your browser does not load anything from Google and no cookie is set. If you click "No, thanks", nothing is loaded either.
 
-After "Accept", your browser loads Google Analytics, and it sets these cookies:
+After "Allow", your browser loads Google Analytics, and it sets these cookies:
 
 | Cookie           | Purpose                      | Lifetime |
 |------------------|------------------------------|----------|
@@ -55,11 +55,11 @@ The legal basis is your consent: Art. 6 (1) (a) GDPR for the processing, and § 
 
 ### Cookie settings
 
-You can withdraw your consent at any time, as easily as you gave it: open the [cookie settings](#cookie-settings) (the link is also at the bottom of every page) and click "Reject". The site then stops Google Analytics and deletes its cookies. The withdrawal does not affect the lawfulness of the processing before it.
+You can withdraw your consent at any time, as easily as you gave it: open the [cookie settings](#cookie-settings) (the link is also at the bottom of every page) and click "No, thanks". The site then stops Google Analytics and deletes its cookies. The withdrawal does not affect the lawfulness of the processing before it.
 
 ## Cookies and browser storage of the site itself
 
-* **Your choice about Google Analytics:** your browser keeps "Accept" or "Reject" in its `localStorage` under the key `analytics-consent`, so the banner does not ask again. It is not sent anywhere. The legal basis is § 25 (2) No. 2 TDDDG: without it, the site could not remember your choice.
+* **Your choice about Google Analytics:** your browser keeps "Allow" or "No, thanks" in its `localStorage` under the key `analytics-consent`, so the banner does not ask again. It is not sent anywhere. The legal basis is § 25 (2) No. 2 TDDDG: without it, the site could not remember your choice.
 * **Theme:** when you switch between the light and the dark theme, your browser keeps the choice in its `localStorage`. It is not sent anywhere.
 
 The search of the site runs in your browser. Your search terms are not sent to a server.

@@ -8,17 +8,17 @@
 {{- with $analytics.google.id -}}
     {{- $fingerprint := $.Scratch.Get "fingerprint" -}}
     <div id="consent" class="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
-        <p id="consent-title" class="consent-title">May I use Google Analytics?</p>
+        <p id="consent-title" class="consent-title">Allow visitor statistics?</p>
         <p id="consent-text" class="consent-text">
-            It shows me which posts are read. If you accept, your browser loads Google Analytics,
-            which sets cookies and sends your IP address and data about your visit to Google,
-            also to servers in the USA. Nothing loads before you choose. You can change your
-            choice at any time with "Cookie settings" at the bottom of every page.
-            <a href="{{ "privacy/#google-analytics" | relURL }}">Privacy policy</a>
+            I'd like to see which posts you read, so I know what to write next. For this I use
+            Google Analytics: Google gets your IP address and data about your visit, also on
+            servers in the USA. Nothing is loaded unless you allow it, and you can change your
+            mind under "Cookie settings" at the bottom of every page.
+            <a href="{{ "privacy/#google-analytics" | relURL }}">Details</a>
         </p>
         <div class="consent-buttons">
-            <button type="button" class="consent-button" data-consent="denied">Reject</button>
-            <button type="button" class="consent-button" data-consent="granted">Accept</button>
+            <button type="button" class="consent-button" data-consent="denied">No, thanks</button>
+            <button type="button" class="consent-button" data-consent="granted">Allow</button>
         </div>
     </div>
     {{- dict "Source" "js/consent.js" "Minify" true "Fingerprint" $fingerprint "Defer" true "Attr" (printf `data-ga-id="%v"` .) | partial "plugin/script.html" -}}
