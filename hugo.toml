@@ -148,7 +148,7 @@ enableEmoji = true
     author = true
     since = 2025
     icp = ""
-    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> | <a href="/privacy/">Privacy</a> | <a href="/legal/">Legal</a>'
+    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> | <a href="/privacy/">Privacy</a> | <a href="/privacy/#cookie-settings">Cookie settings</a> | <a href="/legal/">Legal</a>'
 
   # LoveIt NEW | 0.2.0 App icon config
   [params.app]
@@ -224,19 +224,13 @@ enableEmoji = true
       Mix = false
       Telegram = false
 
+  # Google Analytics loads only after consent: layouts/_partials/plugin/analytics.html
+  # shows the banner and assets/js/consent.js loads gtag.js after "Accept".
+  # LoveIt's cookieconsent stays off: it is only a notice and does not block anything.
   [params.analytics]
     enable = true
     [params.analytics.google]
       id = "G-8VP248SLLT"
-      anonymizeIP = true
-      respectDoNotTrack = true
-
-  [params.cookieconsent]
-    enable = true
-    [params.cookieconsent.content]
-      message = "This website uses cookies to ensure you get the best experience on our website."
-      dismiss = "Got it!"
-      link = "/privacy/"
   [params.cdn]
     data = ""
 
