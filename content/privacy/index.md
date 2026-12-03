@@ -43,7 +43,8 @@ Google Analytics loads on every page, unless your browser sends a "Do Not Track"
 | `_ga`            | Tells visitors apart         | 2 years  |
 | `_ga_8VP248SLLT` | Keeps the state of a session | 2 years  |
 
-Google receives the address of the page, the referrer, information about your browser and device, and your IP address. Google Analytics 4 uses the IP address to derive a rough location and does not store it. The data is tied to the cookie ID, not to your name, and I cannot identify you with it. Google deletes the data that is linked to cookies after 14 months.
+Google receives the address of the page, the referrer, information about your browser and device, and your IP address. Google Analytics 4 uses the IP address to derive a rough location and does not store it. The data is tied to the cookie ID, not to your name, and I cannot identify you with it.
+Google deletes the data of single page views and other events after 2 months. It deletes the data about a visitor after 14 months without a new visit, because every visit starts this period again.
 
 Google may process the data on servers in the USA. Google LLC is certified under the EU-U.S. Data Privacy Framework. More details are in the [Google Privacy Policy](https://policies.google.com/privacy).
 
