@@ -312,27 +312,6 @@ $kubernetes-blue-hover: #2456c4;
 }
 
 // ==============================
-// Caption under the featured image (layouts/posts/single.html)
-// ==============================
-.single .featured-image .featured-image-caption {
-  margin: .4rem 0 0;
-  font-size: .8rem;
-  text-align: center;
-  color: $global-font-secondary-color;
-
-  [theme=dark] & {
-    color: $global-font-secondary-color-dark;
-  }
-
-  // Underlined so the credit links read as links in the muted caption colour.
-  a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: .15em;
-  }
-}
-
-// ==============================
 // Consent banner for Google Analytics (layouts/_partials/plugin/analytics.html)
 // ==============================
 .consent {
