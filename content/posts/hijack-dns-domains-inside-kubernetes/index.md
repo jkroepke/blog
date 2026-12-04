@@ -8,20 +8,19 @@ featuredImage = 'images/header.jpg'
 featuredImageCaption = 'Photo by [Ian Taylor](https://unsplash.com/@carrier_lost) on [Unsplash](https://unsplash.com/photos/jOqJbvo1P9g)'
 +++
 
-Kubernetes DNS provides a streamlined way for pods to discover one another using short, user-friendly names,
-keeping complex IP addresses out of sight.
-Yet, this very convenience can mask a significant security flaw. Without a thorough grasp of Kubernetes DNS behavior, an opening for attackers might unknowingly be created.
-Consider this: the ability to create namespaces and services allows an attacker to reroute traffic intended to leave a cluster, diverting it for their own purposes.
+Kubernetes DNS is convenient. A pod reaches another service by a short name, and nobody has to care about IP addresses.
+But the same convenience has a side effect that many people don't know, and I think every platform team should.
+Whoever can create a namespace and a Service can redirect traffic that was meant to leave the cluster. No exploit is needed for that.
 
 ## How DNS Resolution Works in Kubernetes
 
-There are three parts involved in this behavior:
+Three things work together here:
 
-* The pod’s `resolv.conf` file
-* The ndots option
+* The `resolv.conf` file of the pod
+* The `ndots` option
 * The DNS search path
 
-A typical pod's `resolv.conf` configuration often appears as follows:
+The `resolv.conf` of a pod usually looks like this:
 
 ```text
 nameserver 10.96.0.10
@@ -29,33 +28,31 @@ search default.svc.cluster.local svc.cluster.local cluster.local
 options ndots:5
 ```
 
-When a pod attempts to resolve a domain, such as `example.com`, the resolver notes only a single dot within the name.
-Because the `ndots` option is set to `5`, this name is not immediately treated as fully qualified.
-Instead, the resolver begins by appending domains from its configured search path.
-This process constructs and attempts to resolve the following in sequence:
+When a pod resolves a name like `example.com`, the resolver counts the dots in it. Here it finds one.
+Because `ndots` is set to `5`, a name with fewer than five dots is not treated as fully qualified.
+So the resolver first appends the domains of the search path, one after the other:
 
 1. `example.com.<pod-namespace>.svc.cluster.local`
 2. `example.com.svc.cluster.local`
 3. `example.com.cluster.local`
 
-Should any of these internally constructed names resolve to an existing internal service within the cluster,
-that internal result governs the connection.
-Consequently, the intended external example.com receives no contact.
-This precisely defines the point where the traffic redirection, or "hijack," can commence.
+The resolver asks for `example.com` itself only when none of these names exists.
+If one of them does exist in the cluster, the pod uses that answer, and the real `example.com` is never asked.
+This is the place where the hijack happens.
 
 ## Redirecting Traffic Through Kubernetes DNS
 
-This attack scenario unfolds simply, requiring only two steps.
+The attack needs only two steps.
 
 ### First, Observe the Default Behavior
 
-Execute the following command:
+Run this command:
 
 ```bash
 kubectl run --rm -ti --image=alpine dns-test -- wget http://example.com -qO-
 ```
 
-The response originates from the authentic external domain:
+The answer comes from the real external domain:
 
 ```html
 <!doctype html>
@@ -67,7 +64,7 @@ The response originates from the authentic external domain:
 
 ### Next, Prepare the Attack
 
-Create a namespace named `com` and a service named `example`. This service directs traffic to an unexpected endpoint:
+Create a namespace named `com` and a Service named `example` in it. The Service points to a place that nobody expects:
 
 ```bash
 kubectl create namespace com
@@ -77,14 +74,12 @@ kubectl create service externalname example \
   --external-name=wttr.in
 ```
 
-This command creates a service of type [`ExternalName`](https://kubernetes.io/docs/concepts/services-networking/service/#externalname).
-This particular service type offers a way to link a name inside Kubernetes to an external DNS address.
-It functions like a special pointer, like a [CNAME record](https://en.wikipedia.org/wiki/CNAME_record) in standard DNS.
+This creates a Service of type [`ExternalName`](https://kubernetes.io/docs/concepts/services-networking/service/#externalname).
+Such a Service connects a name inside Kubernetes with an external DNS name.
+It works like a [CNAME record](https://en.wikipedia.org/wiki/CNAME_record) in normal DNS.
 
-Crucially, this service type does not process or proxy any traffic itself.
-It directs other components within the cluster where to send requests for the given name.
-In this attack scenario, the service named `example` directs traffic,
-originally seeking `example.com`, to the `wttr.in` endpoint instead.
+The Service does not proxy any traffic itself. It only tells the cluster DNS which name to answer with.
+Here, the Service `example` in the namespace `com` answers with `wttr.in`.
 
 ### Run the Same Command Again
 
@@ -92,8 +87,8 @@ originally seeking `example.com`, to the `wttr.in` endpoint instead.
 kubectl run --rm -ti --image=alpine dns-test -- wget http://example.com -qO-
 ```
 
-This time, the result no longer corresponds to the example domain.
-Instead, it presents the weather forecast from `wttr.in`.
+This time, the result is not the example domain anymore.
+It is the weather forecast from `wttr.in`.
 
 ```text
 Weather report: Frankfurt am Main, Germany
@@ -107,38 +102,37 @@ Weather report: Frankfurt am Main, Germany
 
 So what happened?
 
-* The resolver did not interpret `example.com` as a complete address.
-* It subsequently attempted to resolve `example.com.svc.cluster.local`.
-* Given that name now held validity, the request routed inside the cluster.
-* The pod perceived itself as reaching an external service, yet its communication never exited the cluster boundaries.
+* The resolver did not treat `example.com` as a complete name.
+* It tried `example.com.svc.cluster.local` from the search path.
+* That name exists now: it is the Service `example` in the namespace `com`.
+* The cluster DNS answered with `wttr.in`, and the pod connected to it. The real `example.com` was never asked.
+
+I used an `ExternalName` Service because it makes a short demo. With a normal Service, the traffic would go to a pod of the attacker and would not even leave the cluster.
 
 ## How To Protect Your Cluster
 
-Addressing this vulnerability does not involve a simple patch.
-Instead, robust control requires a combination of stringent policy and heightened awareness.
+There is no patch for this, because nothing is broken. DNS works as designed.
+I would combine a few rules instead:
 
-Effective strategies include:
+* **Use HTTPS for external connections:** HTTPS does not stop the redirect, but it checks the identity of the server. The attacker has no valid certificate for `example.com`, so the connection fails instead of sending data to the wrong place.
 
-* **Securing External Connections with HTTPS:** Of course, consistently employing HTTPS for external connections secures the data payload. This practice encrypts communication and validates server identity, thereby mitigating man-in-the-middle attack consequences even when traffic redirection occurs.
+* **Forbid namespace names that match top-level domains:**
+  Use an admission controller like [Kyverno](https://kyverno.io/) or
+  a [built-in ValidatingAdmissionPolicy](https://gist.github.com/jkroepke/e75b403388389bed6913fb1bc6927ed7)
+  to reject namespaces named `com`, `org`, `io` and so on.
 
-* **Prohibiting Namespace Names Matching Top-Level Domains:**
-  Implement admission controllers, such as [Kyverno](https://kyverno.io/) or
-  a [built-in ValidatingAdmissionPolicy](https://gist.github.com/jkroepke/e75b403388389bed6913fb1bc6927ed7),
-  to reject namespace names that parallel top-level domains like `com`, `org`, `io`, and similar designations.
+* **Use fully qualified domain names in applications:** Add a trailing dot to the name, for example `example.com.`. The dot tells the resolver that the name is complete, and it does not append the search path anymore.
 
-* **Mandating Fully Qualified Domain Names in Applications:** Always append a trailing dot to domain names within applications. For instance, employ `example.com.`. This explicit addition signals to the resolver that the name stands complete, preventing any further appending of search path elements.
+* **Limit who can create namespaces:** Give this permission only to trusted users and to automation. In many clusters, nobody outside the platform team needs it.
 
-* **Limiting Namespace Creation Permissions:** Grant permissions for namespace creation sparingly, restricting this capability to trusted users and automated systems. Many deployments do not necessitate this privilege outside of platform automation processes.
-
-* **Restricting Egress Traffic with Network Policies:** Establish a default stance of denying all outgoing traffic. Subsequently, explicitly permit connections only to verified destinations, specifying them by IP address or fully qualified domain name.
+* **Restrict egress traffic with network policies:** Deny all outgoing traffic by default, and allow only the destinations that a workload needs.
+  A standard [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) selects destinations by pod labels, namespace labels or IP ranges. It has no rules for domain names.
+  For those, you need an extension of your network plugin, for example the [DNS-based policies of Cilium](https://docs.cilium.io/en/stable/security/dns/).
 
 ## Concluding Remarks
 
-Kubernetes DNS offers significant power and straightforward operation;
-however, that very simplicity sometimes presents a vulnerability.
-A thorough understanding of how names resolve within a cluster proves essential.
-Without such comprehension, an attacker exploits these default behaviors, redirecting traffic in unforeseen ways.
+Kubernetes DNS is powerful and simple to use, and that simplicity is the weak point here.
+I think everybody who runs a cluster should know how names are resolved inside it. Without that knowledge, the defaults work for the attacker.
 
-Any individual possessing the ability to create a namespace,
-and a service gains the means to interpose their infrastructure between a pod and the internet.
-Significantly, they achieve this without requiring a single exploit.
+Anybody who can create a namespace and a Service can put their own infrastructure between a pod and the internet.
+And they don't need a single exploit for it.
