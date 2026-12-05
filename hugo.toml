@@ -156,8 +156,8 @@ enableEmoji = true
     noFavicon = false
     svgFavicon = "/favicon.svg"
   # LoveIt NEW | 0.2.0 Search config
-  # Widths of the WebP copies in the srcset of content images (layouts/_partials/plugin/img.html).
-  # LoveIt makes one 800 px copy and then falls back to the original PNG on wide or dense screens.
+  # Widths of the WebP copies in the srcset of content images (LoveIt's plugin/img.html).
+  # LoveIt's default is 480, 768, 1024, 1440 and 1920; the largest width caps the copies.
   [params.image]
     # 1080 and 2160 are the content column (1080 px on wide screens) at 1x and 2x;
     # with 1024, a 1x desktop screen loaded the 1440 copy.
@@ -306,4 +306,4 @@ enableEmoji = true
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "2ce1a4d93cec0e917607a19d1617c59595b1b984" # master
+    version = "ada1c0e7effbfb8672859e39e1e74c0d8500fa1f" # master
