@@ -4,7 +4,7 @@ gh = "2.106.1"
 markdownlint-cli2 = "latest"
 # Standard edition: Hugo has no extended build for macOS anymore, and since
 # 0.153 the standard edition encodes WebP too (Sass runs through Dart Sass).
-hugo = "0.170.1"
+hugo = "0.171.0"
 
 # Hugo's dartsass transpiler (LoveIt's plugin/style.html) needs the sass binary on PATH.
 # The aqua registry entry picks the musl Linux build, which does not run on glibc
