@@ -22,7 +22,7 @@ This post explains why the limit exists, how to measure what’s consuming your 
 
 Helm stores the full release information (rendered manifests, values, chart metadata, chart files, hooks, etc.) inside a Kubernetes Secret (or ConfigMap if configured).
 
-The Secret follows the name pattern `sh.helm.release.v1.<release>.v<revision>` and stores the data in the `.data.release` key. This payload is first base64-encoded, then gzipped internally by Helm, and finally base64-encoded again to satisfy the Kubernetes Secret storage requirements.
+The Secret follows the name pattern `sh.helm.release.v1.<release>.v<revision>` and stores the data in the `.data.release` key. Helm serializes the release as JSON, gzips it and base64-encodes the result. Kubernetes then base64-encodes it a second time, like all data of a Secret.
 
 Regardless of the encoding layers, the final Kubernetes Secret object must fit within Kubernetes’ 1 MiB object size limit (technically 1.048.576 bytes).
 
@@ -33,7 +33,6 @@ That means: a Helm release cannot exceed ~1 MiB, and the “effective” limit i
 In the operator ecosystem, CRDs tend to grow over time. A single CRD can be huge, and a set of CRDs can be massive. Prometheus Operator is a well-known example: the CRDs can easily exceed multiple megabytes on the disk.
 
 And here’s the kicker: CRDs in Helm charts are special. Helm natively installs CRDs from the `crds/` directory during install/upgrade, but generally [does not manage them](https://helm.sh/docs/chart_best_practices/custom_resource_definitions/#some-caveats-and-explanations) as part of the normal lifecycle (it won’t upgrade or delete them the same way it handles templated resources).
-
 
 {{< admonition type=quote open=true >}}
 There’s no support at this time for upgrading or deleting CRDs using Helm. This was an explicit decision after much community discussion due to the danger for unintentional data loss. Furthermore, there’s currently no community consensus around how to handle CRDs and their lifecycle. As this evolves, Helm will add support for those use cases.
@@ -147,11 +146,11 @@ This is the most effective and maintainable trick I’ve seen for charts. Move C
 
 #### Why this works
 
-Helm releases store the chart that was installed. When using a local subchart dependency (stored in `charts/`), Helm flattens the templates but still carries the charts.
-However, Helm treats the root chart differently regarding file inclusion rules compared to dependencies in the stored release object.
-The release object structure minimizes the payload of dependencies compared to the root chart's `files` map, meaning files in subcharts don't bloat the release secret as much as files in the root chart.
+Helm releases store the chart that was installed, with every file of the root chart: the templates, the `crds/` directory, `README.md` and so on.
+Subcharts are different. In Helm's Go code, the list of dependencies is an unexported field of the chart struct, so it is not written into the release JSON at all.
+From a subchart, only the rendered manifests and its values end up in the release, but none of its files.
 
-This specific behavior regarding how Helm handles files in the root chart versus subcharts has been [documented upstream since 2022](https://github.com/helm/helm/issues/11493), though no structural solution has been implemented in Helm core to date.
+This difference between the root chart and subcharts has been [documented upstream since 2022](https://github.com/helm/helm/issues/11493), though no structural solution has been implemented in Helm core to date.
 
 So by shifting CRDs into an “unmanaged CRD sub-chart”, Helm still installs CRDs on fresh installations (because they’re still in `crds/`), but the CRD files stop bloating the release Secret.
 
@@ -164,10 +163,10 @@ Some charts don’t rely purely on Helm’s built-in `crds/` installation flow a
 
 This is necessary because Helm’s built-in CRD handling is very basic and doesn’t support CRD updates, lifecycle management on uninstallation, or templating.
 
-If you do that, subchart-only may not be enough. Because the CRD files need to be included as ConfigMap for the hook to work.
-While files in the `crds/` directory aren’t included in the release, files in the `templates/` directory are.
-So you may end up with a situation where CRD files are in the root chart’s `templates/` directory causing the release size to explode.
-Even moving them to a subchart’s `templates/` directory might reduce the size, but you still need to ensure the hook can find and apply them.
+If you do that, the subchart alone may not be enough, because the hook needs the CRD files in a ConfigMap, and a ConfigMap is a template.
+The files of a subchart are not stored in the release, but everything that Helm renders from a `templates/` directory is, for the root chart and for subcharts alike.
+So the CRDs are in the release again, this time as a rendered ConfigMap.
+Moving that template into a subchart removes the copy in the chart files, but the rendered copy stays.
 
 A pragmatic trick is to store CRDs as a compressed archive in the chart, and decompress at runtime in the hook job.
 
@@ -202,6 +201,7 @@ This removes the CRD payload from the release entirely, but the hook mechanism r
 Some operators (like Velero) include a CLI command to output their own CRDs. This allows your Helm hook to simply pull the operator image (which is already part of your chart) and run a command to apply CRDs.
 
 For example, [Velero's Helm chart](https://github.com/vmware-tanzu/helm-charts/blob/b07a5226f3e4b25b8d44ea2266dac680bf8b5c2a/charts/velero/templates/upgrade-crds/upgrade-crds.yaml#L81) uses a hook that runs:
+
 ```bash
 velero install --crds-only --dry-run -o yaml | kubectl apply -f -
 ```
