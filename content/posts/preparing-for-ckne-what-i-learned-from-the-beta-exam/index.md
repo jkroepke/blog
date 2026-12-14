@@ -12,7 +12,7 @@ It was one of the hardest hands-on certification exams I have taken so far.
 The challenge was not one extremely deep topic, but moving quickly across a broad Kubernetes networking stack within a two-hour time limit.
 
 CKNE combines core Kubernetes networking with [Cilium](https://cilium.io/), [Istio](https://istio.io/), [Gateway API](https://gateway-api.sigs.k8s.io/), security, observability, and newer areas such as inference traffic.
-Because the exam is still in beta, difficulty and timing may change before the final version.
+This post describes the beta. The exam is generally available now, so difficulty and timing may differ from what I saw.
 
 ## TL;DR
 
@@ -110,14 +110,14 @@ For preparation, focus on navigating the tools, interpreting the provided data, 
 If you have taken CKA or CKS before, you may remember tasks where a result had to be written into a file below `/opt`.
 In the CKNE beta environment, textual results can also be entered through the browser-based exam interface, which then generates the required file.
 
-## No exam simulator yet
+## The exam simulator
 
-CKNE is still too new to have the preparation ecosystem around CKA and CKS.
-Those certifications include access to the **[Killer Shell](https://killer.sh/)** exam simulator for practicing the environment and time pressure.
+During the beta, there was no simulator for CKNE. That has changed.
+Like CKA and CKS, the released exam includes access to the **[Killer Shell](https://killer.sh/)** exam simulator, with two attempts per exam registration.
+I would use both to practice the environment and the time pressure.
 Thanks to [Kim Wüstkamp](https://www.linkedin.com/in/kimwuestkamp/) for building it.
 
-Killer Shell currently provides simulators for CKA, CKS, CKAD, CNPE, and LFCS, but there is no CKNE simulator yet.
-The Linux Foundation offers a dedicated [CKNE training course](https://www.awin1.com/cread.php?awinmid=85919&awinaffid=3119227&ued=https%3A%2F%2Ftraining.linuxfoundation.org%2Fcertification%2Fcertified-kubernetes-network-engineer-ckne%2F).
+The Linux Foundation also offers a dedicated [CKNE training course](https://www.awin1.com/cread.php?awinmid=85919&awinaffid=3119227&ued=https%3A%2F%2Ftraining.linuxfoundation.org%2Fcertification%2Fcertified-kubernetes-network-engineer-ckne%2F).
 Beyond that, most preparation comes directly from the Kubernetes, Cilium, Istio, and Gateway API documentation.
 
 _Disclosure: the training link is an affiliate link. If you buy through it, I get a small commission at no extra cost to you._
@@ -132,12 +132,12 @@ Solve it, validate it, and move on.
 If a task consumes too much time, return to it later.
 Fast navigation through Kubernetes resources, documentation, and [`kubectl`](https://kubernetes.io/docs/reference/kubectl/) matters almost as much as knowing the concepts.
 
-## Beta pricing
+## Pricing
 
-I paid **€57.94** using the 35% discount code `SEPT26BTS35CT`, which I found through the [Linux Foundation coupon collection maintained by TechiesCamp](https://github.com/techiescamp/linux-foundation-coupon).
+I paid **€57.94** for the beta, using the 35% discount code `SEPT26BTS35CT`, which I found through the [Linux Foundation coupon collection maintained by TechiesCamp](https://github.com/techiescamp/linux-foundation-coupon).
 
-The [Linux Foundation CKNE page](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) currently marks new beta registrations as closed.
-Pricing and available discounts may change once CKNE leaves beta.
+The beta is closed now. The [Linux Foundation CKNE page](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) lists the regular exam for $445, with one retake included.
+The coupon collection is still worth a look before you buy.
 
 ## Conclusion
 
