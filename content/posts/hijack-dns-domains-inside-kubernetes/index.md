@@ -109,6 +109,55 @@ So what happened?
 
 I used an `ExternalName` Service because it makes a short demo. With a normal Service, the traffic would go to a pod of the attacker and would not even leave the cluster.
 
+## Internal Names Are Not Safe Either
+
+You might think this only matters for external domains. It does not.
+Look at the name `kubernetes.default.svc`, which many tools and Helm charts use to reach the API server.
+It has two dots, so the resolver walks through the search path here as well.
+The real record is `kubernetes.default.svc.cluster.local`, and it is built with the last search domain.
+But one step earlier, the resolver asks for `kubernetes.default.svc.svc.cluster.local`.
+
+For the cluster DNS, this name has the form `<hostname>.<service>.<namespace>.svc.cluster.local`.
+That is the record of a single pod behind a headless Service.
+So an attacker needs a namespace named `svc`, a headless Service named `default` and a pod with the hostname `kubernetes`:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: default
+  namespace: svc
+spec:
+  clusterIP: None
+  selector:
+    app: fake-apiserver
+  ports:
+  - port: 443
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fake-apiserver
+  namespace: svc
+  labels:
+    app: fake-apiserver
+spec:
+  hostname: kubernetes
+  subdomain: default
+  containers:
+  - name: fake-apiserver
+    image: nginx
+```
+
+From now on, `kubernetes.default.svc` resolves to the IP of this pod, in every namespace of the cluster.
+The resolver stops at the first name that exists, so it never gets to the real record.
+The same works for any name of the form `<service>.<namespace>.svc`.
+None of this needs a top-level domain, so a deny list with `com`, `org` and `io` does not stop it.
+
+The good news: most clients of the API server are not affected.
+client-go finds the API server through the environment variable `KUBERNETES_SERVICE_HOST`, which holds an IP address, not a name.
+And a client that verifies the certificate of the API server with the cluster CA refuses the fake one.
+
 ## How To Protect Your Cluster
 
 There is no patch for this, because nothing is broken. DNS works as designed.
@@ -119,9 +168,11 @@ I would combine a few rules instead:
 * **Forbid namespace names that match top-level domains:**
   Use an admission controller like [Kyverno](https://kyverno.io/) or
   a [built-in ValidatingAdmissionPolicy](https://gist.github.com/jkroepke/e75b403388389bed6913fb1bc6927ed7)
-  to reject namespaces named `com`, `org`, `io` and so on.
+  to reject namespaces named `com`, `org`, `io` and so on. Add `svc` to that list, because it hijacks internal names.
+  The policy in my gist rejects every name shorter than four characters, which covers `svc` and all two- and three-letter top-level domains.
 
 * **Use fully qualified domain names in applications:** Add a trailing dot to the name, for example `example.com.`. The dot tells the resolver that the name is complete, and it does not append the search path anymore.
+  For names inside the cluster, write the full name with the dot, for example `kubernetes.default.svc.cluster.local.`.
 
 * **Limit who can create namespaces:** Give this permission only to trusted users and to automation. In many clusters, nobody outside the platform team needs it.
 
