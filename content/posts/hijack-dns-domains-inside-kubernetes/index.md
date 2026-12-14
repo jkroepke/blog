@@ -153,6 +153,8 @@ From now on, `kubernetes.default.svc` resolves to the IP of this pod, in every n
 The resolver stops at the first name that exists, so it never gets to the real record.
 The same works for any name of the form `<service>.<namespace>.svc`.
 None of this needs a top-level domain, so a deny list with `com`, `org` and `io` does not stop it.
+A lower `ndots` does not stop it either. With `ndots:1`, glibc and the resolver of Go first ask for `kubernetes.default.svc` as it is.
+There is no such domain on the internet, so they walk the search path again, and `svc.cluster.local` still comes before `cluster.local`.
 
 The good news: most clients of the API server are not affected.
 client-go finds the API server through the environment variable `KUBERNETES_SERVICE_HOST`, which holds an IP address, not a name.
