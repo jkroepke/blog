@@ -3,12 +3,25 @@ title = "Tabernetes: Kubernetes in your browser tab"
 # The page was /kubernetes/ before.
 aliases = ["/kubernetes/"]
 description = "A real Kubernetes control plane, compiled to WebAssembly: kube-apiserver, kube-controller-manager, kube-scheduler and kubectl run in your browser. Join a real node with Docker and WebRTC."
-# wget in the terminal downloads with fetch(), so this page may connect anywhere.
-cspConnectSrc = ["*"]
-# Structured data: the page describes the app Tabernetes (head/seo.html).
-schemaType = "SoftwareApplication"
-schemaName = "Tabernetes"
-schemaSameAs = ["https://github.com/jkroepke/tabernetes"]
+
+# The control plane is WebAssembly, and wget in the terminal downloads with
+# fetch(), so this page may connect anywhere.
+[security.contentSecurityPolicy]
+  script-src = ["'wasm-unsafe-eval'"]
+  connect-src = ["*"]
+
+# Structured data: the page describes the app Tabernetes. A list, not a map:
+# Hugo writes the keys of a map in lower case.
+[[seo.schema]]
+  "@type" = "SoftwareApplication"
+  name = "Tabernetes"
+  url = "https://jkroepke.de/tabernetes/"
+  description = "A real Kubernetes control plane, compiled to WebAssembly: kube-apiserver, kube-controller-manager, kube-scheduler and kubectl run in your browser. Join a real node with Docker and WebRTC."
+  applicationCategory = "DeveloperApplication"
+  operatingSystem = "Web browser"
+  isAccessibleForFree = true
+  sameAs = ["https://github.com/jkroepke/tabernetes"]
+  author = { "@id" = "https://jkroepke.de/#person" }
 +++
 
 Tabernetes is a real Kubernetes v1.37 control plane. Not a simulator. kube-apiserver, kube-controller-manager, kube-scheduler and kubectl are the upstream Go code, compiled to WebAssembly into one binary. The only replaced part is etcd: a small in-memory implementation of the etcd v3 API. Everything runs in your browser tab.
