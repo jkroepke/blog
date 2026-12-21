@@ -10,6 +10,8 @@ locale = "en"
 languageName = "English"
 # whether to include Chinese/Japanese/Korean
 hasCJKLanguage = false
+# License of the posts: the JSON-LD of the posts and the RSS feeds name it.
+copyright = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 # whether to use robots.txt
 enableRobotsTXT = true
@@ -103,8 +105,6 @@ enableEmoji = true
   description = "Technical articles about Kubernetes, cloud-native infrastructure, observability, platform engineering, containers, security, and open source."
   # Open Graph and Twitter card image of pages without a featured image.
   images = ["avatar.jpeg"]
-  # License of the posts, for the JSON-LD of head/seo.html.
-  license = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
   [params.author]
     name = "Jan-Otto Kröpke"
@@ -112,26 +112,15 @@ enableEmoji = true
     link = "/about/"
     jobTitle = "Principal Cloud Architect"
     alternateName = "Joe"
-    image = "avatar.jpeg"
     # Profiles of the same person. Search engines and LLMs use them to connect
-    # the posts with the projects and the profiles (head/seo.html).
+    # the posts with the projects and the profiles (JSON-LD of LoveIt; its
+    # image is the avatar of the home profile).
     sameAs = [
       "https://github.com/jkroepke",
       "https://www.linkedin.com/in/jkroepke/",
       "https://gitlab.com/jkroepke",
       "https://stackoverflow.com/users/8087167",
       "https://medium.com/@jkroepke",
-    ]
-    knowsAbout = [
-      "Kubernetes",
-      "Helm",
-      "Prometheus",
-      "Observability",
-      "Platform engineering",
-      "Cloud-native infrastructure",
-      "Container security",
-      "GitOps",
-      "Open source",
     ]
 
   [params.header]
@@ -240,6 +229,23 @@ enableEmoji = true
   [params.cdn]
     data = ""
 
+  # GitHub Pages cannot send headers, so the policy is a meta tag. Pages add
+  # sources in their front matter ([security.contentSecurityPolicy]), for
+  # example /tabernetes/ ('wasm-unsafe-eval' and connect-src *).
+  [params.security]
+    [params.security.contentSecurityPolicy]
+      default-src = ["'none'"]
+      object-src = ["'none'"]
+      script-src = ["'self'", "'unsafe-inline'", "https://*.googletagmanager.com"]
+      font-src = ["'self'"]
+      style-src = ["'self'", "'unsafe-inline'"]
+      manifest-src = ["'self'"]
+      img-src = ["*", "data:"]
+      connect-src = ["'self'", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com"]
+      frame-src = ["https://www.googletagmanager.com"]
+      base-uri = ["'self'"]
+      form-action = ["'self'"]
+
 [markup]
   # Syntax Highlighting (https://gohugo.io/content-management/syntax-highlighting)
   [markup.highlight]
@@ -288,7 +294,7 @@ enableEmoji = true
     mediaType = "text/plain"
     notAlternative = true
     root = true
-  # llms-full.txt: all posts in one file, for tools that read one URL only.
+  # llms-full.txt (LoveIt): every page and post in one file, for tools that read one URL only.
   [outputFormats.llmsfull]
     baseName = "llms-full"
     isPlainText = true
@@ -304,4 +310,4 @@ enableEmoji = true
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "d4c3d2f25058b1c86949aba05713c73ab985c7f3" # v0.4.3
+    version = "7d80b2e730bbb9fd816c47e4402af1e94a363514" # master

@@ -34,7 +34,7 @@ This file provides a concise, LLM-friendly index of the published content on {{ 
 
 ## Optional
 
-- [All articles in one file]({{ "/llms-full.txt" | absURL }}): The Markdown of every article, newest first.
+- [Everything in one file]({{ "/llms-full.txt" | absURL }}): The Markdown of every page and article.
 - [Posts archive]({{ "/posts/" | absURL }}): Human-readable archive of all posts.
 - [Sitemap]({{ "/sitemap.xml" | absURL }}): Complete XML sitemap.
 - [Source repository]({{ .Site.Params.gitRepo }}): Hugo source for this site.

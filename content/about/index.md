@@ -1,7 +1,9 @@
 +++
 title = "About"
 description = "About Jan-Otto Kröpke, also known as Joe, Principal Cloud Architect writing about Kubernetes, cloud-native infrastructure, observability, platform engineering, and open source."
-schemaType = "ProfilePage"
+
+[seo]
+  schemaType = "ProfilePage"
 +++
 
 I'm **Jan-Otto Kröpke**, a Principal Cloud Architect focused on Kubernetes, cloud-native infrastructure, observability, platform engineering, and open source.
