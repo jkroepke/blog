@@ -59,7 +59,7 @@ You can withdraw your consent at any time, as easily as you gave it: open the [c
 
 ## Cookies and browser storage of the site itself
 
-* **Your choice about Google Analytics:** your browser keeps "Allow" or "No, thanks" in its `localStorage` under the key `analytics-consent`, so the banner does not ask again. It is not sent anywhere. The legal basis is § 25 (2) No. 2 TDDDG: without it, the site could not remember your choice.
+* **Your choice about Google Analytics:** your browser keeps "Allow" or "No, thanks" and the time of your choice in its `localStorage` under the key `loveit-consent`, so the banner does not ask again. After a year, it asks again. It is not sent anywhere. The legal basis is § 25 (2) No. 2 TDDDG: without it, the site could not remember your choice.
 * **Theme:** when you switch between the light and the dark theme, your browser keeps the choice in its `localStorage`. It is not sent anywhere.
 
 The search of the site runs in your browser. Your search terms are not sent to a server.

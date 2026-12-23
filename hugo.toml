@@ -137,7 +137,7 @@ enableEmoji = true
     author = true
     since = 2025
     icp = ""
-    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> | <a href="/privacy/">Privacy</a> | <a href="/privacy/#cookie-settings">Cookie settings</a> | <a href="/legal/">Legal</a>'
+    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> | <a href="/privacy/">Privacy</a> | <a href="/legal/">Legal</a>'
 
   # LoveIt NEW | 0.2.0 App icon config
   [params.app]
@@ -193,9 +193,19 @@ enableEmoji = true
       # readers can still toggle them in the header of a code block.
       lineNos = true
 
-  # Google Analytics loads only after consent: layouts/_partials/plugin/analytics.html
-  # shows the banner and assets/js/consent.js loads gtag.js after "Allow".
-  # LoveIt's cookieconsent stays off: it is only a notice and does not block anything.
+  # Google Analytics loads only after consent (§ 25 TDDDG, GDPR): LoveIt's opt-in
+  # mode keeps the scripts in a <template> until "Allow" and adds the
+  # "Cookie settings" link to the footer.
+  [params.cookieconsent]
+    enable = true
+    mode = "opt-in"
+    # LoveIt asks again after expires days (365 by default).
+    [params.cookieconsent.content]
+      message = "May I count which posts you read with Google Analytics? I'd like to know what to write next. Google gets your IP address and data about your visit, also on servers in the USA. Nothing is loaded unless you allow it, and you can change your mind under “Cookie settings” at the bottom of every page."
+      link = "Details"
+      href = "/privacy/#google-analytics"
+      allow = "Allow"
+      deny = "No, thanks"
   [params.analytics]
     enable = true
     [params.analytics.google]
@@ -284,4 +294,4 @@ enableEmoji = true
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "a25a9eba321c30ed979172e0d32d0b9f7885626a" # master
+    version = "4b6eba2dd66385938d102a3be2cf8d6cda08e054" # master
