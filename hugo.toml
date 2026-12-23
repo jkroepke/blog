@@ -180,44 +180,18 @@ enableEmoji = true
     RSS = true
 
   [params.page]
-    # lightGallery (~31 KB gzip of JS, 5 KB CSS) loads only on posts that set
-    # `lightgallery = true` in their front matter: posts with screenshots or
+    # The lightbox (PhotoSwipe, ~23 KB gzip of JS and CSS) loads only on posts
+    # that set `lightbox = true` in their front matter: posts with screenshots or
     # diagrams. Without it, an image links to its large file.
-    lightgallery = false
+    lightbox = false
+    # share buttons of the posts, in order
+    share = ["X", "Threads", "Linkedin", "HackerNews"]
     [params.page.code]
       # whether to show the copy button of the code block
       copy = true
       # Line numbers stay on by default (LoveIt hides them since #1143);
       # readers can still toggle them in the header of a code block.
       lineNos = true
-    [params.page.share]
-      enable = true
-      X = true
-      Threads = true
-      Facebook = false
-      Linkedin = true
-      Whatsapp = false
-      Pinterest = false
-      Tumblr = false
-      HackerNews = true
-      Reddit = false
-      VK = false
-      Buffer = false
-      Xing = false
-      Line = false
-      Instapaper = false
-      Pocket = false
-      Flipboard = false
-      Weibo = false
-      Blogger = false
-      Baidu = false
-      Odnoklassniki = false
-      Evernote = false
-      Skype = false
-      Trello = false
-      Diaspora = false
-      Mix = false
-      Telegram = false
 
   # Google Analytics loads only after consent: layouts/_partials/plugin/analytics.html
   # shows the banner and assets/js/consent.js loads gtag.js after "Allow".
@@ -310,4 +284,4 @@ enableEmoji = true
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "7d80b2e730bbb9fd816c47e4402af1e94a363514" # master
+    version = "a25a9eba321c30ed979172e0d32d0b9f7885626a" # master
