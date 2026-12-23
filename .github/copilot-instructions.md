@@ -154,7 +154,7 @@ Example (recommended pattern for reproducible advice):
 - Wrap short error blocks or actionable hints in an admonition and include the minimum reproducer.
 
 LoveIt Theme Image Shortcode
-- Prefer the `image` shortcode over standard Markdown images `![]()` or the `figure` shortcode. It supports lazy loading (`lazysizes`) and lightboxes (`lightGallery`).
+- Prefer the `image` shortcode over standard Markdown images `![]()` or the `figure` shortcode. It supports lazy loading (`lazysizes`) and a lightbox (PhotoSwipe, `lightbox = true` in the front matter).
 
 Parameters:
 - `src` (required): URL/path to the image.
