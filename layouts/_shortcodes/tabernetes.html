@@ -22,6 +22,8 @@
 {{- $registry := dict
   "docker.io" "https://tabernetes:tabernetes@tabernetes-mirror-docker-io.oracle.jkroepke.de"
   "ghcr.io" "https://tabernetes:tabernetes@tabernetes-mirror-ghcr-io.oracle.jkroepke.de"
+  "quay.io" "https://tabernetes:tabernetes@tabernetes-mirror-quay-io.oracle.jkroepke.de"
+  "registry.k8s.io" "https://tabernetes:tabernetes@tabernetes-mirror-registry-k8s-io.oracle.jkroepke.de"
 -}}
 {{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
