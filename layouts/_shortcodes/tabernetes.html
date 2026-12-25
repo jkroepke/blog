@@ -15,6 +15,8 @@
 {{- $kernel := resources.Get "tabernetes/vm/vmlinux.wasm" -}}
 {{- $cpu := resources.Get "tabernetes/vm/a64-cpu.wasm" -}}
 {{- $init := resources.Get "tabernetes/vm/init" -}}
+{{- /* The kernel of "join --here". Older releases do not have it. */ -}}
+{{- $nodeKernel := resources.Get "tabernetes/vm/node/vmlinux.wasm" -}}
 {{- /* Pull-through mirrors that send CORS headers, one per registry. The login
        is no secret, it only keeps simple bots away. */ -}}
 {{- $registry := dict
@@ -37,6 +39,7 @@
 {{- $kernel = $kernel | fingerprint -}}
 {{- $cpu = $cpu | fingerprint -}}
 {{- $init = $init | fingerprint -}}
+{{- with $nodeKernel }}{{ $nodeKernel = . | fingerprint }}{{ end -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 <style>
   .tabernetes-wrap { position: relative; display: flex; flex-direction: column; border-radius: 6px; background: #0d1117; overflow: hidden; }
@@ -63,7 +66,7 @@
   .tabernetes-vnc-close:hover { opacity: 1; }
 </style>
 <div class="tabernetes-wrap" id="tabernetes-wrap" hidden>
-  <div class="tabernetes-terminal" id="tabernetes" data-wasm="{{ $wasm.RelPermalink }}" data-worker="{{ $worker.RelPermalink }}" data-gpu-worker="{{ $gpu.RelPermalink }}" data-cluster="{{ $cluster.RelPermalink }}" data-size="{{ len $wasm.Content }}" data-vm-worker="{{ $vmWorker.RelPermalink }}" data-vm-kernel="{{ $kernel.RelPermalink }}" data-vm-cpu="{{ $cpu.RelPermalink }}" data-vm-init="{{ $init.RelPermalink }}" data-registry="{{ $registry | jsonify }}"></div>
+  <div class="tabernetes-terminal" id="tabernetes" data-wasm="{{ $wasm.RelPermalink }}" data-worker="{{ $worker.RelPermalink }}" data-gpu-worker="{{ $gpu.RelPermalink }}" data-cluster="{{ $cluster.RelPermalink }}" data-size="{{ len $wasm.Content }}" data-vm-worker="{{ $vmWorker.RelPermalink }}" data-vm-kernel="{{ $kernel.RelPermalink }}" data-vm-cpu="{{ $cpu.RelPermalink }}" data-vm-init="{{ $init.RelPermalink }}"{{ with $nodeKernel }} data-vm-node-kernel="{{ .RelPermalink }}"{{ end }} data-registry="{{ $registry | jsonify }}"></div>
   <div class="tabernetes-status" id="tabernetes-status" aria-live="polite"></div>
   <button class="tabernetes-fullscreen" id="tabernetes-fullscreen" type="button" title="Full screen (Esc to leave)">Full screen</button>
 </div>
