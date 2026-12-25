@@ -10,25 +10,14 @@
 {{- $cluster := resources.Get "tabernetes/cluster.js" -}}
 {{- $css := resources.Get "tabernetes/xterm.css" -}}
 {{- /* Container images on tab nodes: a Linux kernel and an arm64 CPU, both
-       compiled to WebAssembly, and PID 1 of a pod. Older releases bring v86
-       and the kernel for it instead. */ -}}
+       compiled to WebAssembly, and PID 1 of a pod. */ -}}
 {{- $vmWorker := resources.Get "tabernetes/vmworker.js" -}}
 {{- $kernel := resources.Get "tabernetes/vm/vmlinux.wasm" -}}
 {{- $cpu := resources.Get "tabernetes/vm/a64-cpu.wasm" -}}
 {{- $init := resources.Get "tabernetes/vm/init" -}}
-{{- $v86 := resources.Get "tabernetes/v86.wasm" -}}
-{{- if $v86 -}}
-  {{- $kernel = resources.Get "tabernetes/vm/vmlinux" -}}
-{{- end -}}
-{{- /* Optional: JIT modules of the pod kernel, so the first pods start
-       sooner (v86 only). Without them pods still run, only slower. */ -}}
-{{- $jit := resources.Get "tabernetes/jit.bin" -}}
-{{- /* Optional: the state of a booted pod VM (the kernel only, no app), so
-       the first pod of a visitor restores it instead of booting (v86 only). */ -}}
-{{- $state := resources.Get "tabernetes/vmstate.bin" -}}
 {{- /* A pull-through mirror of Docker Hub that sends CORS headers. */ -}}
 {{- $registry := "https://tabernetes.oracle.jkroepke.de" -}}
-{{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker (or $v86 $cpu) $kernel $init) -}}
+{{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
 <p><em>The Tabernetes terminal is missing.</em></p>
 {{- else -}}
@@ -41,12 +30,9 @@
 {{- $cluster = $cluster | fingerprint -}}
 {{- $css = $css | fingerprint -}}
 {{- $vmWorker = $vmWorker | fingerprint -}}
-{{- with $v86 }}{{ $v86 = . | fingerprint }}{{ end -}}
-{{- with $cpu }}{{ $cpu = . | fingerprint }}{{ end -}}
 {{- $kernel = $kernel | fingerprint -}}
+{{- $cpu = $cpu | fingerprint -}}
 {{- $init = $init | fingerprint -}}
-{{- with $jit }}{{ $jit = . | fingerprint }}{{ end -}}
-{{- with $state }}{{ $state = . | fingerprint }}{{ end -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 <style>
   .tabernetes-wrap { position: relative; display: flex; flex-direction: column; border-radius: 6px; background: #0d1117; overflow: hidden; }
@@ -73,7 +59,7 @@
   .tabernetes-vnc-close:hover { opacity: 1; }
 </style>
 <div class="tabernetes-wrap" id="tabernetes-wrap" hidden>
-  <div class="tabernetes-terminal" id="tabernetes" data-wasm="{{ $wasm.RelPermalink }}" data-worker="{{ $worker.RelPermalink }}" data-gpu-worker="{{ $gpu.RelPermalink }}" data-cluster="{{ $cluster.RelPermalink }}" data-size="{{ len $wasm.Content }}" data-vm-worker="{{ $vmWorker.RelPermalink }}"{{ with $v86 }} data-vm-wasm="{{ .RelPermalink }}"{{ end }}{{ with $cpu }} data-vm-cpu="{{ .RelPermalink }}"{{ end }} data-vm-kernel="{{ $kernel.RelPermalink }}" data-vm-init="{{ $init.RelPermalink }}"{{ with $jit }} data-vm-jit="{{ .RelPermalink }}"{{ end }}{{ with $state }} data-vm-state="{{ .RelPermalink }}"{{ end }} data-registry="{{ $registry }}"></div>
+  <div class="tabernetes-terminal" id="tabernetes" data-wasm="{{ $wasm.RelPermalink }}" data-worker="{{ $worker.RelPermalink }}" data-gpu-worker="{{ $gpu.RelPermalink }}" data-cluster="{{ $cluster.RelPermalink }}" data-size="{{ len $wasm.Content }}" data-vm-worker="{{ $vmWorker.RelPermalink }}" data-vm-kernel="{{ $kernel.RelPermalink }}" data-vm-cpu="{{ $cpu.RelPermalink }}" data-vm-init="{{ $init.RelPermalink }}" data-registry="{{ $registry }}"></div>
   <div class="tabernetes-status" id="tabernetes-status" aria-live="polite"></div>
   <button class="tabernetes-fullscreen" id="tabernetes-fullscreen" type="button" title="Full screen (Esc to leave)">Full screen</button>
 </div>
