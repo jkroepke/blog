@@ -24,7 +24,7 @@ description = "A real Kubernetes control plane, compiled to WebAssembly: kube-ap
   author = { "@id" = "https://jkroepke.de/#person" }
 +++
 
-Tabernetes is a real Kubernetes v1.37 control plane. Not a simulator. kube-apiserver, kube-controller-manager, kube-scheduler and kubectl are the upstream Go code, compiled to WebAssembly into one binary. The only replaced part is etcd: a small in-memory implementation of the etcd v3 API. Everything runs in your browser tab.
+Tabernetes is a real Kubernetes v1.38 control plane. Not a simulator. kube-apiserver, kube-controller-manager, kube-scheduler and kubectl are the upstream Go code, compiled to WebAssembly into one binary. The only replaced part is etcd: a small in-memory implementation of the etcd v3 API. Everything runs in your browser tab.
 
 Reload the page, and your cluster is still there. The browser keeps what a control plane node keeps on its disk: the data of etcd and the certificates. The files in your home directory stay, too. Only the nodes are new, because the old tabs are gone, and your Deployments start their pods again. `forget` deletes all of it.
 
@@ -35,18 +35,18 @@ The kubelet of a tab is not the real one, though. It is a small one that I wrote
 Check it out:
 
 {{< admonition type=example title="Run: join" open=false >}}
-Your tabs are nodes already, but they run containers in an emulator. For a real node, type `join` and start the printed `docker run` command. The container runs a kubelet and containerd and connects to your browser with WebRTC. Then `kubectl get nodes` shows it next to your tabs, and `kubectl get pods -A` shows flannel, kube-proxy and CoreDNS on it.
+Your tabs are nodes already, but they run containers on an emulated CPU. For a real node, type `join` and start the printed `docker run` command. The container runs a kubelet and containerd and connects to your browser with WebRTC. Then `kubectl get nodes` shows it next to your tabs, and `kubectl get pods -A` shows flannel, kube-proxy and CoreDNS on it.
 {{< /admonition >}}
 
 {{< admonition type=example title="Run: kubectl run nginx" open=false >}}
 Your tab runs real container images, too. Type `kubectl run nginx --image=nginx:alpine`. Without a node from `join`, the pod lands on your tab.
-The tab pulls the image from Docker Hub and boots a small Linux kernel in [v86](https://github.com/copy/v86), an x86 emulator that compiles x86 code to WebAssembly. The serial console of the VM is the log of the container, so `kubectl logs nginx` works.
+The tab pulls the image from Docker Hub and boots a Linux kernel for it. This kernel is compiled to WebAssembly, so it runs at full speed and boots in a moment. Only the programs of the image are emulated: a small arm64 CPU, also WebAssembly, compiles their hot code while they run. The console of the kernel is the log of the container, so `kubectl logs nginx` works.
 
-The layers go to the storage of your browser, unpacked once, like `/var/lib/containerd` on a real node. The kernel mounts them over 9p as its root file system. So the image is not in the memory of the VM, even the Debian based `nginx` starts in a few seconds, and the next pull, in any tab or after a reload, is `already present on machine`.
+The layers go to the storage of your browser, unpacked once, like `/var/lib/containerd` on a real node. The kernel reads them from there as its root file system. So the image is not in the memory of the pod, even the Debian based `nginx` starts in about a second, and the next pull, in any tab or after a reload, is `already present on machine`.
 
 `kubectl port-forward pod/nginx 8080:80 &` and `proxy 8080` show the nginx welcome page. The `&` keeps the port-forward in the background, as in a real shell.
 
-The emulated CPU is a 32-bit x86, so the image needs a `linux/386` variant. The official images like alpine, busybox and nginx have one. Docker Hub sends no CORS headers, so your tab pulls through a small registry mirror of mine.
+The images run unmodified, in their `linux/arm64` variant. Nearly every image has one: nginx, Node.js, Python, PostgreSQL, MySQL and MongoDB work, but a database takes up to a minute until it is ready. Containers in the tab need Chrome 137, Firefox 153 or Safari 27, or newer. Docker Hub sends no CORS headers, so your tab pulls through a small registry mirror of mine.
 
 `kubectl exec -it nginx -- sh` gives you a shell in the container, and `kubectl run -it --rm alpine --image=alpine -- sh` does the same with a fresh pod that is gone after `exit`. And `wget -qO-` with the pod IP from `kubectl get pods -o wide` reaches nginx, even though the terminal is not in the pod network: the request goes through the port-forward of the apiserver.
 {{< /admonition >}}
