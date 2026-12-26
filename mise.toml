@@ -3,18 +3,9 @@ node = "26.15.1"
 gh = "2.108.0"
 markdownlint-cli2 = "latest"
 # Standard edition: Hugo has no extended build for macOS anymore, and since
-# 0.153 the standard edition encodes WebP too (Sass runs through Dart Sass).
+# 0.153 the standard edition encodes WebP too. LoveIt's styles and
+# assets/css/custom.css are plain CSS (css.Build), so no Dart Sass.
 hugo = "0.172.4"
-
-# Hugo's dartsass transpiler (LoveIt's plugin/style.html) needs the sass binary on PATH.
-# The aqua registry entry picks the musl Linux build, which does not run on glibc
-# (e.g. the Ubuntu CI runners), so pin the glibc assets on Linux explicitly.
-[tools."github:sass/dart-sass"]
-version = "2.1.0"
-
-[tools."github:sass/dart-sass".platforms]
-linux-x64 = { asset_pattern = "dart-sass-*-linux-x64.tar.gz" }
-linux-arm64 = { asset_pattern = "dart-sass-*-linux-arm64.tar.gz" }
 
 [env]
 # The release of https://github.com/jkroepke/tabernetes that the page

@@ -82,7 +82,7 @@ enableEmoji = true
     url = "/projects/"
     title = "Open source projects and Helm charts"
   # The ribbon sits in the menu link, so it needs no theme override. On wide
-  # screens CSS pins it to the top right corner (assets/css/_custom.scss).
+  # screens CSS pins it to the top right corner (assets/css/custom.css).
   [[menu.main]]
     weight = 5
     identifier = "tabernetes"
@@ -294,4 +294,4 @@ enableEmoji = true
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "4b6eba2dd66385938d102a3be2cf8d6cda08e054" # master
+    version = "8feff9ee1ae0ea0f1e69975ff1c719cd6b0e0d02" # master

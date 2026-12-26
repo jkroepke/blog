@@ -1,13 +1,60 @@
-// ==============================
-// Projects page
-// ==============================
-$project-accent: #2d96bd;
-$project-accent-dark: #55bde2;
-$project-muted: #6b6b75;
+/* The styles of the blog on top of LoveIt. Plain CSS with nested rules: Hugo
+   bundles it with the theme styles, no Dart Sass needed. The colors of the
+   theme are CSS variables (_core/_variables.css of LoveIt). */
+
+/* ==============================
+   Colors and footer
+   ============================== */
+/* The dark theme of the blog is a bit softer than LoveIt's. */
+[theme=dark] {
+  --global-background-color: #1e1f23;
+  --global-font-color: #b0b0c0;
+  --global-font-secondary-color: #a9a9b3;
+  --global-link-color: #b0b0c0;
+}
+
+/* Without scripts, a page in the "auto" mode has no theme attribute and
+   follows the system: the same colors as above. */
+@media screen and (prefers-color-scheme: dark) {
+  body:not([theme]) {
+    --global-background-color: #1e1f23;
+    --global-font-color: #b0b0c0;
+    --global-font-secondary-color: #a9a9b3;
+    --global-link-color: #b0b0c0;
+  }
+}
+
+/* Room for the second line of the footer (license, privacy, legal). */
+footer {
+  height: 4rem !important;
+}
+
+/* ==============================
+   Projects page
+   ============================== */
+:root {
+  --project-accent: #2d96bd;
+  --project-muted: #6b6b75;
+  --project-border: #e4e4e4;
+  --project-surface: var(--global-background-color);
+  --project-icon-background: rgba(45, 150, 189, .1);
+  --project-tag-background: #f2f2f2;
+  --project-shadow: rgba(0, 0, 0, .06);
+}
+
+[theme=dark] {
+  --project-accent: #55bde2;
+  --project-muted: var(--global-font-secondary-color);
+  --project-border: var(--global-border-color);
+  --project-surface: #232428;
+  --project-icon-background: rgba(85, 189, 226, .12);
+  --project-tag-background: #303136;
+  --project-shadow: rgba(0, 0, 0, .3);
+}
 
 .project-grid {
   display: grid;
-  // Two columns only when the content column is wide enough.
+  /* Two columns only when the content column is wide enough. */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
   margin: 1rem 0 2rem;
@@ -17,34 +64,24 @@ $project-muted: #6b6b75;
   display: flex;
   flex-direction: column;
   padding: 1.1rem 1.2rem;
-  border: 1px solid #e4e4e4;
+  border: 1px solid var(--project-border);
   border-radius: 8px;
-  background: $global-background-color;
+  background: var(--project-surface);
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 
-  [theme=dark] & {
-    border-color: $global-border-color-dark;
-    background: #232428;
-  }
-
   &:hover {
-    border-color: $project-accent;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .06);
+    border-color: var(--project-accent);
+    box-shadow: 0 6px 18px var(--project-shadow);
     transform: translateY(-2px);
-
-    [theme=dark] & {
-      border-color: $project-accent-dark;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
-    }
   }
 
   p {
     margin: .5rem 0 0;
   }
 
-  // LoveIt underlines every link in content. The card already marks its
-  // links as links, so underline them only on hover and focus.
-  a:not(.lightgallery, .header-mark) {
+  /* LoveIt underlines every link in content. The card already marks its
+     links as links, so underline them only on hover and focus. */
+  a:not(.lightbox-link, .header-mark) {
     text-decoration: none;
 
     &:hover,
@@ -68,13 +105,8 @@ $project-muted: #6b6b75;
     height: 2.4rem;
     border-radius: 8px;
     font-size: 1.1rem;
-    color: $project-accent;
-    background: rgba(45, 150, 189, .1);
-
-    [theme=dark] & {
-      color: $project-accent-dark;
-      background: rgba(85, 189, 226, .12);
-    }
+    color: var(--project-accent);
+    background: var(--project-icon-background);
   }
 
   .project-card-title {
@@ -96,11 +128,7 @@ $project-muted: #6b6b75;
   .project-card-repo {
     font-size: .8rem;
     overflow-wrap: anywhere;
-    color: $project-muted;
-
-    [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-    }
+    color: var(--project-muted);
   }
 
   .project-card-role {
@@ -112,12 +140,8 @@ $project-muted: #6b6b75;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .04em;
-    color: $project-accent;
+    color: var(--project-accent);
     border: 1px solid currentColor;
-
-    [theme=dark] & {
-      color: $project-accent-dark;
-    }
   }
 
   .project-card-summary {
@@ -126,11 +150,7 @@ $project-muted: #6b6b75;
 
   .project-card-opinion {
     font-style: italic;
-    color: $project-muted;
-
-    [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-    }
+    color: var(--project-muted);
   }
 
   .project-card-footer {
@@ -151,11 +171,7 @@ $project-muted: #6b6b75;
       padding: .05rem .5rem;
       border-radius: 4px;
       font-size: .75rem;
-      background: #f2f2f2;
-
-      [theme=dark] & {
-        background: #303136;
-      }
+      background: var(--project-tag-background);
 
       &::before {
         content: none;
@@ -172,12 +188,8 @@ $project-muted: #6b6b75;
     gap: 1.2rem;
     margin-top: .9rem;
     padding-top: .7rem;
-    border-top: 1px solid #e4e4e4;
+    border-top: 1px solid var(--project-border);
     font-size: .85rem;
-
-    [theme=dark] & {
-      border-color: $global-border-color-dark;
-    }
   }
 
   ul.project-chart-list {
@@ -188,11 +200,7 @@ $project-muted: #6b6b75;
     li {
       margin: 0;
       padding: .45rem 0;
-      border-top: 1px dashed #e4e4e4;
-
-      [theme=dark] & {
-        border-color: $global-border-color-dark;
-      }
+      border-top: 1px dashed var(--project-border);
 
       &:first-child {
         border-top: 0;
@@ -215,35 +223,28 @@ $project-muted: #6b6b75;
       span {
         display: block;
         font-size: .85rem;
-        color: $project-muted;
-
-        [theme=dark] & {
-          color: $global-font-secondary-color-dark;
-        }
+        color: var(--project-muted);
       }
     }
   }
 }
 
-// ==============================
-// Kubernetes menu entry and corner ribbon
-// ==============================
-$kubernetes-blue: #326ce5;
-$kubernetes-blue-hover: #2456c4;
-
-// The ribbon is part of the "Tabernetes" menu link, so a click on it opens
-// /tabernetes/. Only on wide screens: there the right margin is empty, and
-// it stays clear of search and the theme switch in the header.
+/* ==============================
+   Kubernetes menu entry and corner ribbon
+   ============================== */
+/* The ribbon is part of the "Tabernetes" menu link, so a click on it opens
+   /tabernetes/. Only on wide screens: there the right margin is empty, and
+   it stays clear of search and the theme switch in the header. */
 .tabernetes-ribbon {
   display: none;
 }
 
 @media only screen and (min-width: 1200px) {
-  // A square in the corner under the header cuts off the rotated band.
+  /* A square in the corner under the header cuts off the rotated band. */
   #header-desktop .menu-item:not(.active) .tabernetes-ribbon {
     display: block;
     position: fixed;
-    top: $header-height;
+    top: var(--header-height);
     right: 0;
     z-index: 90;
     width: 10.5rem;
@@ -264,49 +265,35 @@ $kubernetes-blue-hover: #2456c4;
       line-height: 1.2;
       text-align: center;
       color: #fff;
-      background: $kubernetes-blue;
+      background: #326ce5;
       box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
       pointer-events: auto;
     }
   }
 
   #header-desktop .menu-item:not(.active):hover .tabernetes-ribbon span {
-    background: $kubernetes-blue-hover;
+    background: #2456c4;
   }
 }
 
-// ==============================
-// Admonitions in dark mode
-// ==============================
-// LoveIt colors the title of "example" with #651fff in both themes. On the
-// dark background that is purple on purple; a lighter shade reads. LoveIt
-// nests its admonition styles in .single .content, so this rule does, too:
-// otherwise the theme's rule wins on specificity.
-[theme=dark] .single .content .admonition.example {
-  .admonition-title,
-  i.icon {
-    color: #b39dff;
-  }
-}
-
-// ==============================
-// Header logo
-// ==============================
-// The black and white avatar (the favicon) as a circle left of the site
-// title. A pseudo-element, not params.header.title.logo: the theme gives that
-// image the file name as alt text, and screen readers would read it out.
+/* ==============================
+   Header logo
+   ============================== */
+/* The black and white avatar (the favicon) as a circle left of the site
+   title. A pseudo-element, not params.header.title.logo: the theme gives that
+   image the file name as alt text, and screen readers would read it out. */
 .header-title > a::before {
   content: "";
   display: inline-block;
   width: 1.5em;
   height: 1.5em;
   margin-inline-end: .4rem;
-  // Centre the circle on the capital letters of the title: its middle sits
-  // half a cap height above the baseline. The em value fits the title font,
-  // for browsers without the cap unit.
+  /* Centre the circle on the capital letters of the title: its middle sits
+     half a cap height above the baseline. The em value fits the title font,
+     for browsers without the cap unit. */
   vertical-align: -.375em;
   vertical-align: calc(.5cap - .75em);
   border-radius: 50%;
-  // The favicon as WebP: 2 instead of 9.5 KB.
+  /* The favicon as WebP: 2 instead of 9.5 KB. */
   background: #fff url("/logo.webp") center / cover no-repeat;
 }

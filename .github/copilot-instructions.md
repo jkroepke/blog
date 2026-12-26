@@ -7,7 +7,7 @@ Project overview
 - Static site built with Hugo (see `hugo.toml`).
 - Content lives under `content/`.
 - Layouts and templates under `layouts/` and `partials/`.
-- Static assets (images, webmanifest, favicons) under `static/` and `assets/` for SCSS or preprocessed assets.
+- Static assets (images, webmanifest, favicons) under `static/` and `assets/` for CSS or preprocessed assets.
 - Generated site output is `public/` (committed in this repository). Be conservative when modifying `public/`; prefer changes to source files that generate `public/`.
 - The LoveIt theme is a Hugo module, pinned to a commit in the `[module]` section of `hugo.toml`. There is no `go.mod`; Hugo needs `go` and `git` on PATH to download the theme.
 
@@ -49,7 +49,7 @@ Editorial checks Copilot should perform before proposing a draft PR
 - Recommend a short test plan for reviewers: how to reproduce the key behavior and verify the results.
 
 What Copilot should assume
-- Primary language: Hugo flavored Markdown (Goldmark) + Hugo templates; secondary: Go (for possible short utilities), SCSS/CSS, and JavaScript.
+- Primary language: Hugo flavored Markdown (Goldmark) + Hugo templates; secondary: Go (for possible short utilities), CSS, and JavaScript.
 - Hugo is the primary build tool. Assume contributors will run Hugo locally to preview and build.
 - The repository occasionally stores the generated `public/` directory. Prefer editing source files and then running Hugo to regenerate output. Do not directly hand-edit `public/` unless the change must be made there and cannot be generated.
 
@@ -57,7 +57,7 @@ Editing guidance and conventions
 - Content edits: make changes under `content/` and associated `assets/` and `static/` files.
 - Template edits: place structural changes under `layouts/` and `partials/`.
 - Static assets: add images to `static/` or `assets/` (depending on whether they should be processed by Hugo Pipes). Optimize images where reasonable (small lossless compression) and avoid massively large images.
-- CSS/SCSS: see `assets/css/_override.scss` for overrides. If adding SCSS, follow the repository's existing structure and keep imports minimal.
+- CSS: the blog's styles are in `assets/css/custom.css` (plain CSS with nested rules and LoveIt's CSS variables, no Sass). Keep them there.
 - Go code (if present): format with `gofmt` and run `go vet`/`go test` as applicable.
 - Keep commits small and focused. Include a short, descriptive commit message and reference the area changed (e.g., `content/posts`, `layouts/partials`, `assets/css`).
 
@@ -65,7 +65,7 @@ Linting and formatting
 - Markdown: run a Markdown linter if available (e.g., `markdownlint`), and ensure headings and front matter are consistent.
 - HTML templates: validate template syntax by running `hugo` — template errors will surface as build failures.
 - Go: `gofmt -w ./...` and `go vet ./...` (if Go files exist).
-- CSS/SCSS: Prefer consistent style. If a style linter is available in CI, follow its rules.
+- CSS: Prefer consistent style. If a style linter is available in CI, follow its rules.
 
 Testing and validation checks Copilot should suggest
 - After proposed changes that affect site output, run `hugo --gc --minify` and verify exit code 0.
