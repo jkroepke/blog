@@ -18,13 +18,17 @@
 {{- /* The kernel of "join --here". Older releases do not have it. */ -}}
 {{- $nodeKernel := resources.Get "tabernetes/vm/node/vmlinux.wasm" -}}
 {{- /* Pull-through mirrors that send CORS headers, one per registry. The login
-       is no secret, it only keeps simple bots away. */ -}}
-{{- $registry := dict
-  "docker.io" "https://tabernetes:tabernetes@tabernetes-mirror-docker-io.oracle.jkroepke.de"
-  "ghcr.io" "https://tabernetes:tabernetes@tabernetes-mirror-ghcr-io.oracle.jkroepke.de"
-  "quay.io" "https://tabernetes:tabernetes@tabernetes-mirror-quay-io.oracle.jkroepke.de"
-  "registry.k8s.io" "https://tabernetes:tabernetes@tabernetes-mirror-registry-k8s-io.oracle.jkroepke.de"
--}}
+       is no secret, it only keeps simple bots away. "parts" is the index
+       service on the same host: with it, a pod starts before its whole image is
+       there. Releases up to v2.2.0 ignore it. */ -}}
+{{- $registry := dict -}}
+{{- range $domain, $name := dict "docker.io" "docker-io" "ghcr.io" "ghcr-io" "quay.io" "quay-io" "registry.k8s.io" "registry-k8s-io" -}}
+  {{- $host := printf "tabernetes-mirror-%s.oracle.jkroepke.de" $name -}}
+  {{- $registry = merge $registry (dict $domain (dict
+    "url" (printf "https://tabernetes:tabernetes@%s" $host)
+    "parts" (printf "https://%s" $host)
+  )) -}}
+{{- end -}}
 {{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
 <p><em>The Tabernetes terminal is missing.</em></p>
