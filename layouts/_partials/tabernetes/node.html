@@ -1,0 +1,35 @@
+{{- /* The view "Node" of /tabernetes/: starts "join --here" of the release, a node in
+       this tab, and shows its log (assets/js/tabernetes-page.js). */ -}}
+<section class="tn-start" id="tn-node-start">
+  <h2>A real node in this tab</h2>
+  <p>The real kubelet and containerd, in a Linux VM in your browser. No Docker needed.</p>
+  {{- if resources.Get "tabernetes/vm/node/vmlinux.wasm" }}
+  <p class="tn-note" id="tn-node-note" role="status" hidden></p>
+  <button class="tn-boot" id="tn-node-boot" type="button" data-label-boot="Boot cluster and node" data-label-join="Join the cluster and boot the node" data-label-start="Start the cluster and boot the node" data-label-here="Boot the node">Boot cluster and node</button>
+  {{- /* The size of the node image, as "join --here" of v2.2.0 prints it. */}}
+  <span class="tn-size">Downloads 75 MB the first time, needs about 1.5 GB of memory</span>
+  {{- else }}
+  <p>This release of Tabernetes has no kernel for a node in the browser. <code>join</code> in the terminal connects one with Docker.</p>
+  {{- end }}
+</section>
+<section class="tn-node" id="tn-node-run" aria-label="Node" hidden>
+  <pre class="tn-log" id="tn-node-log" tabindex="0" role="log" aria-label="Log of the node" aria-live="off"></pre>
+  <div class="tn-shell tabernetes-terminal" id="tn-node-term" hidden></div>
+  <div class="tn-bar">
+    {{- /* Hidden until the release can open a shell there. */}}
+    <div class="tn-switch" id="tn-node-switch" role="group" aria-label="Show" hidden>
+      <button type="button" id="tn-node-tolog" aria-pressed="true">Log</button>
+      <button type="button" id="tn-node-toshell" aria-pressed="false">Shell</button>
+    </div>
+    <div class="tn-node-status" id="tn-node-status" role="status"></div>
+    <div class="tn-examples">
+      <button type="button" id="tn-node-again" hidden>Open the shell again</button>
+      <button type="button" id="tn-node-shell" title="Opens a root shell on the node, in the terminal of the control plane" hidden>Open a shell</button>
+      <button type="button" id="tn-node-show" hidden>Show it in the terminal</button>
+      <button type="button" id="tn-node-retry" hidden>Try again</button>
+      <button type="button" id="tn-node-verbose" title="The log has all lines of the kubelet and containerd then" hidden>Try again with debug log</button>
+      <button type="button" id="tn-node-remove" hidden>Remove the node</button>
+    </div>
+    <button class="tn-quiet" type="button" data-debug title="Saves a text file for a bug report">Debug log</button>
+  </div>
+</section>

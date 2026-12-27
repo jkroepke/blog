@@ -1,0 +1,66 @@
++++
+# /tabernetes/ shows this text in its view "Docs", with one tab per
+# "##" heading and a Run button for every "###" heading that is a command. The
+# text after the "---" at the end shows under every tab.
+title = "Tabernetes docs: how Kubernetes runs in a browser tab"
+layout = "tabernetes-docs"
+# Not a folder of content/tabernetes/: that one is a page, not a section.
+url = "/tabernetes/docs/"
+description = "How Tabernetes runs a real Kubernetes control plane and unmodified container images in a browser tab, examples to try, and the limits."
++++
+
+## How it works
+
+Tabernetes is Kubernetes v1.38, not a simulator. kube-apiserver, kube-controller-manager, kube-scheduler and kubectl are the upstream Go code in one WebAssembly binary. Only etcd is replaced, by a small in-memory version of its API.
+
+{{< tabernetes-diagram >}}
+
+### Every tab is a node
+
+Open the page again and `tab-2` joins. Close the first tab, and the cluster keeps running in the other one. The kubelet of a tab is a small one that I wrote for the browser.
+
+### Pods run real images
+
+Each pod gets its own Linux kernel, compiled to WebAssembly. Only the programs of the image are emulated, on an arm64 CPU. Images run unmodified.
+
+### A reload keeps your cluster
+
+The browser stores the cluster, the images and your home directory. Deployments start their pods again. `forget` deletes all of it.
+
+## Examples
+
+### `tour`
+
+A walk through the cluster: a Deployment, a Service, logs and self-healing. Each step puts a kubectl command on the prompt, and Enter runs it.
+
+### `kubectl run nginx --image=nginx:alpine`
+
+Your tab pulls the image from Docker Hub and boots a Linux kernel for it. Then `kubectl port-forward pod/nginx 8080:80 &` and `proxy 8080` show the nginx welcome page.
+
+### `join`
+
+Adds a real node. Start the printed `docker run` command, and a kubelet with containerd connects to your browser with WebRTC. Then `kubectl get nodes` shows it next to your tabs. `join --remote` prints a link instead: another browser that opens it, on your phone for example, becomes a node. The tab Remote Node does both with a form. Without Docker, the tab Tab Node boots a real node in your browser.
+
+### `llm`
+
+Runs a language model on the GPU of your tab, as a Deployment. Talk to it with `kubectl exec -it deploy/llm -- chat`. It needs a browser with WebGPU and downloads about 1 GB the first time.
+
+### `doom`
+
+Every pod in the default namespace is a monster. Shoot one, and KubeDoom deletes the pod. The Deployment brings it back, of course. Needs a node from `join`.
+
+## Limits
+
+**Browser.** Pods need Chrome 137, Firefox 153 or Safari 27, or newer.
+
+**Speed.** The control plane shares one CPU core.
+
+**Pods.** A tab runs up to 8 pods.
+
+**Images.** Only `linux/arm64`. They come through a registry mirror of mine, because Docker Hub does not allow downloads from other web pages.
+
+**Network.** Pods in a tab reach the outside only with HTTP on port 80.
+
+---
+
+More details are in the [wiki on GitHub](https://github.com/jkroepke/tabernetes/wiki).

@@ -1,0 +1,16 @@
+{{- /* The <head> of the two Tabernetes pages, which have no header, column and
+       footer of the theme (layouts/tabernetes.html, layouts/tabernetes-docs.html).
+       The same partials as baseof.html of LoveIt: SEO, JSON-LD, CSP, styles. */ -}}
+<meta charset="utf-8">
+{{- /* The keyboard of a phone makes the terminal smaller, it does not cover it. */}}
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+{{- with partial "function/robots.html" . }}
+<meta name="robots" content="{{ . }}">
+{{- end }}
+<title>{{ .Title }} - {{ .Site.Title }}</title>
+{{ partial "head/meta.html" . -}}
+{{- partial "head/link.html" . -}}
+{{- partial "head/seo.html" . -}}
+{{- partial "custom/head-end.html" . -}}
+{{- $css := resources.Get "css/tabernetes.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

@@ -1,0 +1,17 @@
+{{- /* Analytics after consent, as assets.html of LoveIt does it, without the rest
+       of the theme script: that one needs the header and the footer of the theme. */ -}}
+{{- $services := slice -}}
+{{- range partial "function/consent.html" . -}}
+  {{- $services = $services | append .id -}}
+{{- end -}}
+{{- dict "Page" . "Scripts" (partial "plugin/analytics.html" .) | partial "plugin/consent.html" -}}
+{{- with $services -}}
+  {{- $fingerprint := $.Scratch.Get "fingerprint" | default "" -}}
+  {{- $modules := partialCached "function/theme-modules.html" $fingerprint $fingerprint -}}
+  {{- $expires := site.Params.cookieconsent.expires | default 365 -}}
+  {{- $config := dict "config" (dict "cookieconsent" (dict "expires" $expires "services" .)) }}
+<script type="module">
+  import initConsent from {{ $modules.consent }};
+  initConsent({{ $config }});
+</script>
+{{- end -}}

@@ -12,7 +12,7 @@ This file provides a concise, LLM-friendly index of the published content on {{ 
 - [{{ $.Site.Params.author.name }}]({{ .Permalink }}): {{ $.Site.Params.author.jobTitle }} and author of this blog.
 {{- end }}
 {{- end }}
-{{- range slice "/projects" "/tabernetes" }}
+{{- range slice "/projects" "/tabernetes" "/tabernetes-docs" }}
 {{- with $.Site.GetPage . }}
 {{- $page := . }}
 {{- with .OutputFormats.Get "markdown" }}

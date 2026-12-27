@@ -1,0 +1,11 @@
+{{- /* How the parts of Tabernetes belong together. */ -}}
+<div class="tn-diagram" role="img" aria-label="Your browser has two tabs, tab-1 and tab-2, each with a terminal and pods. Both are connected to one control plane, shared by all tabs: API server, controllers, scheduler, etcd. After join, node-1, a Docker container with kubelet, containerd and kube-proxy, connects to it with WebRTC.">
+  <div class="tn-box">
+    <strong>Your browser</strong>
+    <div class="tn-pair tn-pair-tabs"><div class="tn-part"><strong>tab-1</strong><br>Terminal, pods</div><div class="tn-part"><strong>tab-2</strong><br>Terminal, pods</div></div>
+    <div class="tn-pair"><span class="tn-line"></span><span class="tn-line"></span></div>
+    <div class="tn-part tn-plane"><strong>Control plane</strong>, shared by all tabs<br>API server, controllers, scheduler, etcd</div>
+  </div>
+  <div class="tn-link"><span class="tn-line"></span><span>WebRTC, after <code>join</code></span></div>
+  <div class="tn-box"><strong>node-1</strong>, a Docker container<br>kubelet, containerd, kube-proxy</div>
+</div>

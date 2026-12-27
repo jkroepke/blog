@@ -1,0 +1,75 @@
+{{- /* One view "Remote Node" of /tabernetes/: "join" of the release as a card, with a link
+       (and its QR code) for another device or browser and a command for Docker. assets/js/tabernetes-page.js makes a
+       copy per node, and shows what has the state in data-show, and with data-keep only
+       that kind of node. */ -}}
+<template id="tn-remote-template">
+  <div class="tn-view tn-remote" role="tabpanel">
+    <div class="tn-scroll">
+      <div class="tn-form">
+        <h2 data-show="idle creating waiting">Add a real node</h2>
+
+        <div data-show="idle">
+          <p>Another device, another browser or a Docker container becomes a node of the cluster in this tab.</p>
+          <div class="tn-buttons">
+            <button class="tn-boot" type="button" data-do="start" data-label-boot="Boot the cluster" data-label-join="Join the cluster" data-label-start="Start the cluster" data-label-here="Add a node">Boot the cluster</button>
+          </div>
+        </div>
+
+        <div class="tn-card" data-show="waiting">
+          {{- /* Hidden until the release has the link (cluster.join with remote: true). */}}
+          <div class="tn-invite" data-el="link" hidden>
+            <div class="tn-qr" data-el="qr"></div>
+            <div>
+              <p class="tn-lead">Join with another browser or device</p>
+              <p class="tn-hint" data-el="code-note">Scan the code, or open <a data-el="url" target="_blank" rel="noopener">the link</a> there. Chrome or Edge 137, Firefox 153, Safari 27 (iOS 27).</p>
+              <p class="tn-error" data-el="code-error" role="alert"></p>
+              <div class="tn-buttons">
+                <button type="button" data-do="copylink" data-el="copylink">Copy link</button>
+                <button type="button" data-do="code" data-el="code-again" hidden>New link</button>
+              </div>
+            </div>
+          </div>
+          <p class="tn-or" data-el="or" hidden>or</p>
+
+          <p class="tn-lead">Run a node with Docker</p>
+          <div class="tn-line">
+            <input type="text" data-el="command" aria-label="Command for Docker" readonly spellcheck="false">
+            <button type="button" data-do="copy">Copy</button>
+          </div>
+          <form class="tn-line" data-form="answer" data-keep="no">
+            <input type="text" data-el="answer" aria-label="The line that the container prints" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the line it prints: accept ..." required>
+            <button type="submit">Connect</button>
+          </form>
+          <p class="tn-error" data-el="answer-error" role="alert"></p>
+          <p class="tn-hint" data-keep="yes">Nothing to paste: the node answers through a relay, end-to-end encrypted.</p>
+          <div data-el="relay" hidden>
+            <p class="tn-error" data-el="relay-error" role="alert"></p>
+            <div class="tn-buttons"><button type="button" data-do="paste">Join without the relay</button></div>
+          </div>
+          <div class="tn-options">
+            <label>Docker runs on
+              <select data-el="where">
+                <option value="here">this computer</option>
+                <option value="network">another computer in my network</option>
+                <option value="server">a server with a public IP address</option>
+              </select></label>
+            <label data-el="address" hidden>with the IP address
+              <input type="text" data-el="ip" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.20" pattern="[\w.:\-]+" size="14" required></label>
+            <label><input type="checkbox" data-el="keep"> Keep this node after a reload</label>
+          </div>
+        </div>
+
+        <p class="tn-how" data-show="idle waiting">The node connects to this tab directly, with WebRTC. Another browser runs its pods in its page; the Docker container runs the real kubelet and containerd. Keep this tab open: the control plane is in it.</p>
+
+        <p class="tn-state" role="status" data-el="status"></p>
+        <p class="tn-hint" data-keep="yes" data-show="ready lost">After you remove the node here, delete its container, too: <code data-el="rm"></code></p>
+        <div class="tn-buttons">
+          <button class="tn-boot" type="button" data-do="show" data-show="ready">Show in terminal</button>
+          <button class="tn-boot" type="button" data-do="retry" data-show="failed">Try again</button>
+          <button type="button" data-do="remove" data-show="connecting ready lost failed">Remove</button>
+          <button type="button" data-do="remove" data-el="close" data-show="idle waiting">Close this tab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
