@@ -286,6 +286,24 @@
 .tabernetes-vnc { grid-area: 1 / 1; position: relative; z-index: 4; min-width: 0; min-height: 0; display: flex; background: #000; }
 .tabernetes-vnc-screen { flex: 1; min-width: 0; min-height: 0; }
 
+/* The download while the cluster or the node boots: a thin bar at the end of the log. */
+.tn-download {
+  grid-area: 1 / 1;
+  align-self: end;
+  z-index: 1;
+  padding: 8px 20px 12px;
+  background: #0d1117;
+  color: var(--tn-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  &[hidden] { display: none; }
+  progress { display: block; width: 100%; height: 4px; margin-top: 8px; border: 0; border-radius: 2px; background: #252a33; overflow: hidden; appearance: none; }
+  progress::-webkit-progress-bar { background: #252a33; }
+  progress::-webkit-progress-value { background: #8fb4ff; }
+  progress::-moz-progress-bar { background: #8fb4ff; }
+}
+
 /* ---- node ---- */
 .tn-node { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: #0d1117; }
 .tn-log { grid-area: 1 / 1; margin: 0; padding: 12px 20px; overflow: auto; font: 13px/1.5 var(--tn-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -516,6 +534,7 @@
      start button stays above it, or can be scrolled there. */
   body:has(.consent[open]) .tn-start { padding-bottom: min(24rem, 60vh); }
   .tn-log { padding: 8px 12px; }
+  .tn-download { padding: 8px 12px 10px; }
   .tn-form { padding: 24px 16px; }
   .tn-form .tn-invite { gap: 16px; }
   .tn-form .tn-qr { width: 140px; height: 140px; }

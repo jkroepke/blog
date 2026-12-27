@@ -92,6 +92,39 @@
     byId("tn-docs-scroll").scrollTop = 0;
   });
 
+  /* ---- downloads ---- */
+  // The bar of a download: on gets the numbers of onProgress, end hides it. A release
+  // that never calls onProgress has no bar.
+  const download = (box, what) => {
+    const bar = box.querySelector("progress"), text = box.querySelector("span");
+    const mb = (bytes) => Math.round(bytes / 1048576);
+    let last = null, since = 0, frame = 0;
+    const draw = () => {
+      frame = 0;
+      const { loaded, total, cached } = last;
+      if (total && loaded >= total) { box.hidden = true; return; }
+      // The cache of the browser is quick: a bar for a moment only flickers.
+      if (cached && performance.now() - since < 500) { frame = requestAnimationFrame(draw); return; }
+      if (total) { bar.max = total; bar.value = loaded; } else bar.removeAttribute("value");
+      text.textContent = `${cached ? "Loading" : "Downloading"} ${what}, ${mb(loaded)}${total ? ` of ${mb(total)}` : ""} MB`;
+      box.hidden = false;
+    };
+    return {
+      on(progress) {
+        if (!last) since = performance.now();
+        last = progress;
+        frame ||= requestAnimationFrame(draw);
+      },
+      end() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        last = null;
+        box.hidden = true;
+      },
+    };
+  };
+  const planeLoad = download(byId("tn-download"), "the control plane");
+
   /* ---- the cluster ---- */
   // The API of the release: createCluster and runningCluster (docs/Embedding.md there).
   const { version, module, options } = JSON.parse(byId("tabernetes-options").textContent);
@@ -108,6 +141,7 @@
     onBusy: (busy) => onBusy(busy),
     onNodes: () => onNodes(),
     onStop: (how) => onStop(how),
+    onProgress: (progress) => planeLoad.on(progress),
   });
 
   // All tabs share one control plane.
@@ -172,7 +206,7 @@
       a.rel = "noopener";
     }
     cluster = create(byId("tabernetes"), options);
-    await cluster.ready;
+    try { await cluster.ready; } finally { planeLoad.end(); }
   })());
   const quietly = (e) => console.warn("tabernetes:", e); // the terminal or the page shows it
   start.addEventListener("click", () => boot().catch(quietly));
@@ -189,6 +223,7 @@
     wrap.classList.remove("tabernetes-fs");
     wrap.hidden = true;
     hero.hidden = false;
+    planeLoad.end();
     for (const stop of stoppers) stop();
     onBusy(true);
     label();
@@ -306,12 +341,14 @@
     const debug = byId("tn-node-shell"), show = byId("tn-node-show"), retry = byId("tn-node-retry"), louder = byId("tn-node-verbose"), remove = byId("tn-node-remove");
     let state = "idle"; // or starting, ready, failed
     let name = ""; // of the node, once it has one
+    const imageLoad = download(byId("tn-node-download"), "the node image");
     let turn = 0; // counts the boots: what an earlier one still says is old
 
     const set = (to, text = "") => {
       state = to;
       byId("tn-node-start").hidden = to !== "idle";
       byId("tn-node-run").hidden = to === "idle";
+      imageLoad.end();
       dot.hidden = to === "idle";
       dot.dataset.state = to;
       byId("tn-tab-node").title = to === "idle" ? "" : `The node: ${to}`;
@@ -419,7 +456,12 @@
         step = "Downloading and starting the node...";
         say();
         write("Starting the node. The first time, the download of its image comes before its log.\n");
-        const node = await cluster.join({ here: true, verbose, log: (text) => { if (current()) { step = "Starting the node..."; write(text); } } });
+        const node = await cluster.join({
+          here: true,
+          verbose,
+          onProgress: (progress) => { if (current()) imageLoad.on(progress); },
+          log: (text) => { if (current()) { step = "Starting the node..."; imageLoad.end(); write(text); } },
+        });
         if (!current()) return;
         name = node.name;
         offerShell();
