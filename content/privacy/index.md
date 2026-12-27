@@ -75,7 +75,7 @@ The page [Tabernetes](/tabernetes/) runs a Kubernetes cluster in your browser. N
   * `tabernetes-mirror-quay-io.oracle.jkroepke.de` for quay.io
   * `tabernetes-mirror-registry-k8s-io.oracle.jkroepke.de` for registry.k8s.io
 * **`llm`:** the command downloads model weights directly from Hugging Face (huggingface.co), which receives your IP address.
-* **`join`:** to connect a node, your browser opens a WebRTC connection. To find a route, it asks a STUN server of Google (`stun.l.google.com`), which receives your IP address. With `join --keep`, encrypted connection data also passes through the relay service ntfy.sh.
+* **`join`:** to connect a node, your browser opens a WebRTC connection. To find a route, it asks a STUN server of Google (`stun.l.google.com`), which receives your IP address. With `join --remote` and `join --keep`, and as soon as you open "Remote Node" on the page, your browser also connects to my own relay service (`tabernetes-relay.oracle.jkroepke.de`), which receives your IP address. The connection data that passes through it is encrypted.
 * **`wget` and similar commands** connect to the address that you type.
 
 The legal basis is Art. 6 (1) (f) GDPR: these connections are needed to provide the function that you started.
