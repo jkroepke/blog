@@ -512,6 +512,9 @@
   .tn-usage-split table { font-size: 12px; }
   .tn-usage-split :is(th, td) { padding-left: 6px; }
   .tn-usage-split tbody td { min-width: 0; }
+  /* The question about the statistics is at the bottom of the window. While it is open, the
+     start button stays above it, or can be scrolled there. */
+  body:has(.consent[open]) .tn-start { padding-bottom: min(24rem, 60vh); }
   .tn-log { padding: 8px 12px; }
   .tn-form { padding: 24px 16px; }
   .tn-form .tn-invite { gap: 16px; }
