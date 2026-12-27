@@ -37,6 +37,10 @@ A walk through the cluster: a Deployment, a Service, logs and self-healing. Each
 
 Your tab pulls the image from Docker Hub and boots a Linux kernel for it. Then `kubectl port-forward pod/nginx 8080:80 &` and `proxy 8080` show the nginx welcome page.
 
+### `kubectl run java --image=eclipse-temurin:25-jre-alpine -it --rm --restart=Never -- java -version`
+
+Even Java runs in your tab: the official Eclipse Temurin image of Java 25, the current LTS. The first start downloads about 80 MB.
+
 ### `join`
 
 Adds a node. Then `kubectl get nodes` shows it next to your tabs.

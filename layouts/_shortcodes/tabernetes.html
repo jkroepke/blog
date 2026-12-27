@@ -79,6 +79,7 @@
       <button type="button" data-run="tour" title="A walk through the cluster" disabled>tour</button>
       <button type="button" data-run="kubectl get nodes" title="This tab is a node" disabled>kubectl get nodes</button>
       <button type="button" data-run="kubectl run nginx --image=nginx:alpine" title="A container from Docker Hub" disabled>kubectl run nginx</button>
+      <button type="button" data-run="kubectl run java --image=eclipse-temurin:25-jre-alpine -it --rm --restart=Never -- java -version" title="Java 25 from Docker Hub, about 80 MB the first time" disabled>java -version</button>
       <button type="button" data-run="join" title="Add a real node with Docker" disabled>join</button>
       <button type="button" data-run="llm" title="A language model on your GPU" disabled>llm</button>
       <button type="button" data-run="doom" title="Shoot pods, needs a node from join" disabled>doom</button>
