@@ -66,9 +66,10 @@ The search of the site runs in your browser. Your search terms are not sent to a
 
 ## Tabernetes
 
-The page [Tabernetes](/tabernetes/) runs a Kubernetes cluster in your browser. Nothing of it starts before you press "Boot the cluster". After that:
+The page [Tabernetes](/tabernetes/) runs a Kubernetes cluster in your browser. Nothing of it starts before you press a button, for example "Boot the cluster" or "Join with this browser". After that:
 
-* **Storage in your browser:** the cluster state, the files of the home directory and container images are stored in your browser (IndexedDB, the origin private file system and the Cache Storage). This data stays on your device. The command `forget` deletes it, and so does clearing the site data in your browser.
+* **Storage in your browser:** the cluster state, the files of the home directory and container images are stored in your browser (IndexedDB, the origin private file system and the Cache Storage). This data stays on your device. The command `forget` and the button "Purge" delete it, and so does clearing the site data in your browser.
+* **Marker of a joined browser:** a browser that joins a cluster by a link keeps a small marker in its `sessionStorage`, so that it joins again after a reload. The marker holds no personal data and is gone when you leave the cluster or close the tab.
 * **Container images:** when a pod in your tab pulls an image, the request goes to a registry mirror that I operate, and from there to the registry. The mirror receives the name of the image and your IP address, which it does not log. There is one mirror per registry:
   * `tabernetes-mirror-docker-io.oracle.jkroepke.de` for Docker Hub
   * `tabernetes-mirror-ghcr-io.oracle.jkroepke.de` for the GitHub Container Registry
