@@ -12,6 +12,7 @@
   {{- $config := dict "config" (dict "cookieconsent" (dict "expires" $expires "services" .)) }}
 <script type="module">
   import initConsent from {{ $modules.consent }};
-  initConsent({{ $config }});
+  // A join link has a key in the hash, which must not reach Google: no Analytics there.
+  if (!location.hash.startsWith("#join=")) initConsent({{ $config }});
 </script>
 {{- end -}}

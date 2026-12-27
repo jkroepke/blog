@@ -17,6 +17,15 @@
     }).catch((e) => { node.textContent = `This browser cannot join: ${e.message}`; });
     return;
   }
+  // A join link that is opened in this tab only changes the hash. The page loads again, as that
+  // node. Analytics is turned off before, so that it cannot send the address with the key.
+  const joinHere = () => {
+    if (!location.hash.startsWith("#join=")) return;
+    for (const entry of window.dataLayer ?? []) if (entry[0] === "config") window[`ga-disable-${entry[1]}`] = true;
+    location.reload();
+  };
+  addEventListener("popstate", joinHere);
+  addEventListener("hashchange", joinHere);
 
   const start = byId("tabernetes-start");
   const wrap = byId("tabernetes-wrap");
