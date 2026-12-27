@@ -428,7 +428,7 @@
   h3 { margin: 28px 0 0; font-size: 18px; line-height: 1.4; }
   h3 code { font-size: 15px; overflow-wrap: anywhere; }
   p { margin: 8px 0 16px; }
-  :is(p, .tn-diagram) code { font-size: .9em; color: #fff; }
+  :is(p, li, .tn-diagram) code { font-size: .9em; color: #fff; }
   p a { color: #8fb4ff; text-decoration: underline; text-underline-offset: .2em; }
 }
 
@@ -487,6 +487,10 @@
   .tn-line { width: 2px; height: 18px; margin: 0 auto; background: #6b7486; }
   .tn-link { display: flex; align-items: center; gap: 12px; padding-left: 32px; color: var(--tn-muted); }
   .tn-link .tn-line { height: 34px; margin: 0; }
+  .tn-box .tn-link { padding-left: 15px; }
+  /* Both boxes are as high as the higher one. */
+  .tn-way { display: flex; flex-direction: column; }
+  .tn-way .tn-box { flex: 1; }
 }
 
 @media (max-width: 759.98px) {

@@ -17,7 +17,7 @@ Tabernetes is Kubernetes v1.38, not a simulator. kube-apiserver, kube-controller
 
 ### Every tab is a node
 
-Open the page again and `tab-2` joins. Close the first tab, and the cluster keeps running in the other one. The kubelet of a tab is a small one that I wrote for the browser.
+Open the page again and `tab-2` joins. Close the first tab, and the cluster keeps running in the other one. The kubelet of a tab is a small one that I wrote for the browser. The Tab Node and a Docker container run the real kubelet and containerd, and another browser or device can join with a link.
 
 ### Pods run real images
 
@@ -39,7 +39,13 @@ Your tab pulls the image from Docker Hub and boots a Linux kernel for it. Then `
 
 ### `join`
 
-Adds a real node. Start the printed `docker run` command, and a kubelet with containerd connects to your browser with WebRTC. Then `kubectl get nodes` shows it next to your tabs. `join --remote` prints a link instead: another browser that opens it, on your phone for example, becomes a node. The tab Remote Node does both with a form. Without Docker, the tab Tab Node boots a real node in your browser.
+Adds a node. Then `kubectl get nodes` shows it next to your tabs.
+
+- `join --here` boots a real node in this tab, without Docker. The tab Tab Node does the same.
+- `join --docker`, or only `join`, prints a `docker run` command. Its kubelet and containerd connect to your browser with WebRTC.
+- `join --remote` prints a link. Another browser that opens it becomes a node, on your phone for example.
+
+The tab Remote Node has the last two as a form.
 
 ### `llm`
 
