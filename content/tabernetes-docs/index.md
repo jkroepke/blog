@@ -41,6 +41,10 @@ Your tab pulls the image from Docker Hub and boots a Linux kernel for it. Then `
 
 Even Java runs in your tab: the official Eclipse Temurin image of Java 25, the current LTS. The first start downloads about 80 MB.
 
+### `kubectl run stress-ng --rm -ti --image ghcr.io/alexei-led/stress-ng:latest -- --cpu 1 --cpu-method matrixprod --metrics-brief -t 60`
+
+A stress test: stress-ng multiplies matrices on one CPU of your tab for one minute, then prints its numbers, and kubectl deletes the pod.
+
 ### `join`
 
 Adds a node. Then `kubectl get nodes` shows it next to your tabs.
