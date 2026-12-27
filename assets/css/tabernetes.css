@@ -491,6 +491,8 @@
   /* Both boxes are as high as the higher one. */
   .tn-way { display: flex; flex-direction: column; }
   .tn-way .tn-box { flex: 1; }
+  .tn-link code { white-space: nowrap; }
+  .tn-way .tn-line { flex: none; align-self: stretch; height: auto; min-height: 34px; }
 }
 
 @media (max-width: 759.98px) {
