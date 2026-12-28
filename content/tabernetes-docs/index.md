@@ -17,11 +17,15 @@ Tabernetes is Kubernetes v1.38, not a simulator. kube-apiserver, kube-controller
 
 ### Every tab is a node
 
-Open the page again and `tab-2` joins. Close the first tab, and the cluster keeps running in the other one. The kubelet of a tab is a small one that I wrote for the browser. The Tab Node and a Docker container run the real kubelet and containerd, and another browser or device can join with a link.
+Open the page again and `tab-2` joins. Close the first tab, and the cluster keeps running in the other one. The kubelet of a tab is a small one that I wrote for the browser. A Docker container with the real kubelet can join too, and so can another browser or device, with a link.
 
 ### Pods run real images
 
-Each pod gets its own Linux kernel, compiled to WebAssembly. Only the programs of the image are emulated, on an arm64 CPU. Images run unmodified.
+Each pod gets its own Linux kernel, compiled to WebAssembly. The container runtime behind it is called `ctab`, containers in a tab: what crun is on a server. `kubectl get nodes -o wide` shows it. Only the programs of the image are emulated, on an arm64 CPU. Images run unmodified.
+
+### A real node in a tab
+
+The Tab Node runs on `ntab`, node in a tab: one larger VM that boots the node image with the real kubelet. Its pods share that VM, and containerd and crun run them, as on a server. So kubectl shows containerd there.
 
 ### A reload keeps your cluster
 

@@ -1,12 +1,12 @@
 {{- /* How the parts of Tabernetes belong together. */ -}}
-<div class="tn-diagram" role="img" aria-label="Your browser has two tabs, tab-1 and tab-2, each with a terminal and pods. Both are connected to one control plane, shared by all tabs: API server, controllers, scheduler, etcd. Three kinds of nodes can join it. With join --here, node-1, the Tab Node, a Linux VM in a tab with kubelet, containerd and kube-proxy. With join --docker, node-2, a Docker container with the same programs, over WebRTC. With join --remote, browser-1, another browser or device that runs pods, over WebRTC.">
+<div class="tn-diagram" role="img" aria-label="Your browser has two tabs, tab-1 and tab-2, each with a terminal and pods, which run in ctab. Both are connected to one control plane, shared by all tabs: API server, controllers, scheduler, etcd. Three kinds of nodes can join it. With join --here, node-1, the Tab Node, a Linux VM in a tab (ntab) with kubelet, containerd and kube-proxy. With join --docker, node-2, a Docker container with the same programs, over WebRTC. With join --remote, browser-1, another browser or device that runs pods, over WebRTC.">
   <div class="tn-box">
     <strong>Your browser</strong>
-    <div class="tn-pair tn-pair-tabs"><div class="tn-part"><strong>tab-1</strong><br>Terminal, pods</div><div class="tn-part"><strong>tab-2</strong><br>Terminal, pods</div></div>
+    <div class="tn-pair tn-pair-tabs"><div class="tn-part"><strong>tab-1</strong><br>Terminal, pods in&nbsp;<code>ctab</code></div><div class="tn-part"><strong>tab-2</strong><br>Terminal, pods in&nbsp;<code>ctab</code></div></div>
     <div class="tn-pair"><span class="tn-line"></span><span class="tn-line"></span></div>
     <div class="tn-part tn-plane"><strong>Control plane</strong>, shared by all tabs<br>API server, controllers, scheduler, etcd</div>
     <div class="tn-link"><span class="tn-line"></span><span><code>join --here</code></span></div>
-    <div class="tn-part"><strong>node-1</strong>, the Tab Node: a Linux VM in a tab<br>kubelet, containerd, kube-proxy</div>
+    <div class="tn-part"><strong>node-1</strong>, the Tab Node: <code>ntab</code>, a Linux VM<br>kubelet, containerd, kube-proxy</div>
   </div>
   <div class="tn-pair">
     <div class="tn-way">
