@@ -14,7 +14,7 @@
     import(module).then(({ invited, createNode }) => {
       if (!invited?.()) throw new Error("the link is not complete, or this page is too old for it");
       // proxy: its service worker gives a real node there more than one CPU.
-      createNode(node, { ...options, css: false, proxy: {} });
+      createNode({ ...options, terminal: node, css: false, proxy: {} });
     }).catch((e) => { node.textContent = `This browser cannot join: ${e.message}`; });
     return;
   }
@@ -134,6 +134,7 @@
   let cluster = null; // of createCluster
   let up = false; // the cluster had its first prompt
   Object.assign(options, {
+    terminal: byId("tabernetes"),
     css: false, // the page has its own link
     hostname: "jkroepke.de",
     proxy: {}, // /tabernetes-proxy/sw.js
@@ -178,15 +179,18 @@
   // boot resolves at the first prompt, and rejects when the cluster does not start.
   // After a shutdown it starts the cluster again.
   let booting = null;
+  let broken = false; // it did not start: only a reload of the page tries again
+  const why = (e) => e.message.replace(/^the cluster did not start: /, "");
   const hero = byId("tabernetes-hero");
   const boot = () => (booting ??= (async () => {
+    if (broken) { location.reload(); await new Promise(() => {}); }
     booted = true;
     label();
     if (cluster) {
       halted = "";
       hero.hidden = true;
       wrap.hidden = false; // the new terminal measures the element
-      await cluster.start();
+      await started(cluster.start());
       return;
     }
     let create;
@@ -206,9 +210,17 @@
       a.target = "_blank";
       a.rel = "noopener";
     }
-    cluster = create(byId("tabernetes"), options);
-    try { await cluster.ready; } finally { planeLoad.end(); }
+    cluster = create(options);
+    await started(cluster.ready);
   })());
+  const started = async (ready) => {
+    try { await ready; } catch (e) {
+      // Without booting, another tab stopped the cluster meanwhile: it can start again.
+      if (booting) broken = true;
+      booting = null;
+      throw e;
+    } finally { planeLoad.end(); }
+  };
   const quietly = (e) => console.warn("tabernetes:", e); // the terminal or the page shows it
   start.addEventListener("click", () => boot().catch(quietly));
 
@@ -217,7 +229,7 @@
   // as on the first visit again.
   const stoppers = []; // what each view does then
   const onStop = (how) => {
-    up = booted = elsewhere = false;
+    up = booted = elsewhere = broken = false;
     booting = next = null;
     halted = how;
     if (document.fullscreenElement === wrap) document.exitFullscreen();
@@ -306,7 +318,7 @@
     boot().catch(quietly);
   });
   const onBusy = (busy) => {
-    if (!busy && !up) { up = true; setTimeout(prepareShown, 0); }
+    if (!busy && !up) { up = true; broken = false; setTimeout(prepareShown, 0); }
     for (const b of examples) b.disabled = busy;
     // While the cluster boots, Run waits for the prompt.
     for (const b of docsRun) b.disabled = busy && up;
@@ -471,7 +483,7 @@
       } catch (e) {
         if (!current()) return;
         write(`\n${e.message}\n`);
-        set("failed", `The node did not start: ${e.message}`);
+        set("failed", broken ? `The cluster did not start: ${why(e)}` : `The node did not start: ${e.message}`);
       } finally {
         clearInterval(clock);
       }
@@ -706,7 +718,7 @@
     };
     const boots = async () => {
       set("idle", elsewhere ? "This tab joins the cluster..." : halted ? "The cluster starts..." : "The control plane boots...");
-      try { await boot(); } catch (e) { set("failed", `The cluster did not start: ${e.message}`); return; }
+      try { await boot(); } catch (e) { set("failed", `The cluster did not start: ${why(e)}`); return; }
       if (state === "idle") el("status").textContent = "";
       me.prepare();
     };
