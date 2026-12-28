@@ -25,7 +25,7 @@ Each pod gets its own Linux kernel, compiled to WebAssembly. The container runti
 
 ### A real node in a tab
 
-The Tab Node runs on `ntab`, node in a tab: one larger VM that boots the node image with the real kubelet. Its pods share that VM, and containerd and crun run them, as on a server. So kubectl shows containerd there.
+The Tab Node runs on `ntab`, node in a tab: one larger VM that boots the node image with the real kubelet. Its pods share that VM, and containerd and crun run them, as on a server. So kubectl shows containerd there. With `join --remote --kubelet real`, `ntab` runs in another browser, too.
 
 ### A reload keeps your cluster
 
@@ -55,7 +55,7 @@ Adds a node. Then `kubectl get nodes` shows it next to your tabs.
 
 - `join --here` boots a real node in this tab, without Docker. The tab Tab Node does the same.
 - `join --docker`, or only `join`, prints a `docker run` command. Its kubelet and containerd connect to your browser with WebRTC.
-- `join --remote` prints a link. Another browser that opens it becomes a node, on your phone for example.
+- `join --remote` prints a link. Another browser that opens it becomes a node, on your phone for example. With `--kubelet real` it runs a whole node, for a computer.
 
 The tab Remote Node has the last two as a form.
 
