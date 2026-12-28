@@ -1,0 +1,5 @@
+{{- /* The author for LinkedIn's Post Inspector, which ignores rel=author and the
+       JSON-LD of LoveIt. layouts/_partials/tabernetes/head.html includes it too. */ -}}
+{{- with site.Params.author.name }}
+<meta name="author" content="{{ . }}">
+{{- end }}
