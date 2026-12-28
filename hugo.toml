@@ -104,9 +104,9 @@ enableEmoji = true
   title = "Joe's Personal Blog"
   description = "Technical articles about Kubernetes, cloud-native infrastructure, observability, platform engineering, containers, security, and open source."
   # Open Graph and Twitter card image of pages without a featured image: the
-  # avatar on a 1200x630 background (1.91:1). LinkedIn, X and others crop a
-  # square image to that shape and cut the face.
-  images = ["images/social.jpeg"]
+  # GitHub avatar on a 1200x630 background (1.91:1). LinkedIn, X and others
+  # crop a square image to that shape and cut the face.
+  images = ["images/social.png"]
 
   [params.author]
     name = "Jan-Otto Kröpke"
