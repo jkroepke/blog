@@ -13,7 +13,8 @@
     document.body.replaceChildren(node);
     import(module).then(({ invited, createNode }) => {
       if (!invited?.()) throw new Error("the link is not complete, or this page is too old for it");
-      createNode(node, { ...options, css: false });
+      // proxy: its service worker gives a real node there more than one CPU.
+      createNode(node, { ...options, css: false, proxy: {} });
     }).catch((e) => { node.textContent = `This browser cannot join: ${e.message}`; });
     return;
   }
@@ -550,6 +551,7 @@
     view.inert = true;
     el("answer-error").id = `tn-answer-error-${id}`;
     el("answer").setAttribute("aria-describedby", `tn-answer-error-${id}`);
+    el("virtual").name = el("real").name = `tn-kubelet-${id}`;
 
     const me = { tab, view, el, name: known?.name ?? "" };
     let state, keep = !!known?.keep;
@@ -557,6 +559,8 @@
     let turn = 0; // counts the joins: what an earlier one still says is old
     let making = false; // a node that has no name here yet
     let code = null; // the link: { p: of cluster.join, joined: it is this node }
+    let kind = "virtual"; // the kubelet of the other browser, or real
+    let choosing = 0; // timer: a new link after a choice
     let closable = false;
 
     const set = (to, text = "") => {
@@ -578,10 +582,18 @@
       el("answer-error").textContent = text;
       el("answer").setAttribute("aria-invalid", String(!!text));
     };
-    const closeCode = () => {
+    // voidCode ends the link: from now on nobody can join with it.
+    const voidCode = () => {
       const old = code;
       code = null;
+      clearTimeout(choosing);
       old?.p?.close();
+      el("url").removeAttribute("href");
+      el("copylink").disabled = true;
+      el("qr").classList.add("tn-void");
+    };
+    const closeCode = () => {
+      voidCode();
       el("link").hidden = el("or").hidden = true;
     };
     const dropDocker = async () => {
@@ -603,38 +615,53 @@
     };
     // invite shows a link and its QR code. It is for one device or browser.
     const invite = async () => {
-      closeCode();
+      voidCode();
       const mine = code = { p: null, joined: false };
       const { invited } = await load();
       if (code !== mine || !invited) return;
       codeFailed("");
-      el("qr").replaceChildren();
+      el("qr").classList.add("tn-void");
+      el("kinds").disabled = false;
       el("link").hidden = el("or").hidden = false;
       try {
-        const p = await cluster.join({ remote: true, onChange: (c) => { if (code === mine) linkChanged(c); } });
+        const p = await cluster.join({ remote: true, kubelet: kind, onChange: (c) => { if (code === mine) linkChanged(c); } });
         if (code !== mine) { p.close(); return; }
         mine.p = p;
         const svg = new DOMParser().parseFromString(p.svg, "image/svg+xml").documentElement;
         svg.setAttribute("role", "img");
         svg.setAttribute("aria-label", "QR code with the link");
         el("qr").replaceChildren(document.importNode(svg, true));
+        el("qr").classList.remove("tn-void");
         el("url").href = p.url;
+        el("copylink").disabled = false;
       } catch (e) {
         if (code === mine) codeFailed(`There is no link: ${e.message}`);
       }
     };
+    // choose takes the other kubelet. The old link ends at once. The new one waits a moment, because
+    // each link is a message to the relay, which limits them.
+    const choose = (to) => {
+      kind = to;
+      for (const part of view.querySelectorAll("[data-kind]")) part.hidden = part.dataset.kind !== kind;
+      voidCode();
+      codeFailed("");
+      el("qr").classList.add("tn-void");
+      el("status").textContent = "";
+      choosing = setTimeout(() => invite().catch(quietly), 400);
+    };
     const linkChanged = ({ state: to, name, error }) => {
+      el("kinds").disabled = to === "connecting"; // somebody is about to join
       if (to === "joined") {
         if (!code.joined) dropDocker(); // nobody needs the command anymore
         code.joined = true;
         keep = false;
         me.name = name;
-        set("ready", `${name} is a node now. Keep its page open and the screen on.`);
+        set("ready", kind === "real" ? `${name} joined. It is Ready once its kubelet runs there. Keep its page open.` : `${name} is a node now. Keep its page open and the screen on.`);
       } else if (to === "removed") {
         // unjoin in the terminal: it does not come back.
         drop();
         set("failed", `${name ?? "The node"} was removed from the cluster.`);
-      } else if (code.joined) set("lost", `${me.name} is gone. It comes back when its page is open again.`);
+      } else if (code.joined) set("lost", error ? `${me.name} ended: ${error}` : kind === "real" ? `${me.name} is gone. When its page is open again, it joins as a new node.` : `${me.name} is gone. It comes back when its page is open again.`);
       else if (to === "refused") codeFailed(`The other browser could not join: ${error}`);
       else if (to === "connecting") el("status").textContent = "Somebody opened the link, connecting...";
       else el("status").textContent = "";
@@ -751,6 +778,7 @@
     });
     view.addEventListener("change", (e) => {
       const { el: name } = e.target.dataset;
+      if (name === "virtual" || name === "real") { choose(name); return; }
       if (name === "where") {
         const network = where() === "network";
         el("address").hidden = !network;

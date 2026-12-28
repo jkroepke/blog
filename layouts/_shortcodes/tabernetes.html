@@ -17,21 +17,13 @@
 {{- $init := resources.Get "tabernetes/vm/init" -}}
 {{- /* The kernel of "join --here". Older releases do not have it. */ -}}
 {{- $nodeKernel := resources.Get "tabernetes/vm/node/vmlinux.wasm" -}}
-{{- /* Pull-through mirrors that send CORS headers, one per registry. The login
-       is no secret, it only keeps simple bots away. "parts" is the index
-       service on the same host: with it, a pod starts before its whole image is
-       there. */ -}}
-{{- $registry := dict -}}
-{{- range $domain, $name := dict "docker.io" "docker-io" "ghcr.io" "ghcr-io" "quay.io" "quay-io" "registry.k8s.io" "registry-k8s-io" -}}
-  {{- $host := printf "tabernetes-mirror-%s.oracle.jkroepke.de" $name -}}
-  {{- $registry = merge $registry (dict $domain (dict
-    "url" (printf "https://tabernetes:tabernetes@%s" $host)
-    "parts" (printf "https://%s" $host)
-  )) -}}
-{{- end -}}
-{{- /* The ntfy server through which a kept node ("join --keep") and the browser that opens a
-       join link find this page, end-to-end encrypted. It takes only topics of Tabernetes. */ -}}
-{{- $relay := "https://tabernetes-relay.oracle.jkroepke.de" -}}
+{{- /* The server for what a browser cannot do itself (docs/Backend.md of the release): it passes on
+       the images of the registries with CORS headers, its index lets a pod start before the whole
+       image is there, and through its relay a kept node ("join --keep") and the browser that opens
+       a join link find this page, end-to-end encrypted. The login is no secret, everyone can read
+       it in the page: it only keeps simple bots away. "features" is what runs there. Without the
+       list, the page would ask for a TURN server at each join. */ -}}
+{{- $backend := dict "url" "https://tabernetes:tabernetes@tabernetes-backend.oracle.jkroepke.de" "features" (slice "mirror" "index" "relay") -}}
 {{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
 <p><em>The Tabernetes terminal is missing.</em></p>
@@ -55,7 +47,7 @@
        createCluster (docs/Embedding.md of the release). */}}
 {{- $files := dict "wasm" $wasm.RelPermalink "unzstd" $worker.RelPermalink "gpuWorker" $gpu.RelPermalink "cluster" $cluster.RelPermalink "vmWorker" $vmWorker.RelPermalink "vmKernel" $kernel.RelPermalink "vmCPU" $cpu.RelPermalink "vmInit" $init.RelPermalink -}}
 {{- with $nodeKernel }}{{ $files = merge $files (dict "vmNodeKernel" .RelPermalink) }}{{ end -}}
-{{- $options := dict "files" $files "size" (len $wasm.Content) "registry" $registry "relay" $relay }}
+{{- $options := dict "files" $files "size" (len $wasm.Content) "backend" $backend }}
 {{- /* The version is for the debug log. */}}
 {{- $version := "" }}
 {{- with "assets/tabernetes/.version" }}{{ if fileExists . }}{{ $version = readFile . | strings.TrimSpace }}{{ end }}{{ end }}

@@ -374,6 +374,24 @@
   .tn-lead { margin: 0 0 8px; font-size: 18px; font-weight: 600; color: #fff; }
   a { color: #8fb4ff; }
 
+  .tn-kinds {
+    display: flex;
+    margin: 12px 0 8px;
+    padding: 0;
+    border: 0;
+
+    legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    label { position: relative; }
+    input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #343945; color: var(--tn-muted); font-size: 14px; }
+    label:first-of-type span { border-radius: 6px 0 0 6px; }
+    label:last-of-type span { border-left: 0; border-radius: 0 6px 6px 0; }
+    label:hover span, :checked + span { color: #fff; }
+    :checked + span { background: #262b36; }
+    :focus-visible + span { outline: 2px solid #8fb4ff; outline-offset: 2px; }
+  }
+  .tn-kinds:disabled { opacity: .5; }
+
   .tn-invite { display: flex; align-items: center; gap: 24px; }
   .tn-invite p:last-of-type { margin: 0; }
   .tn-qr { flex: none; box-sizing: border-box; width: 200px; height: 200px; border-radius: 8px; background: #fff; overflow: hidden; }

@@ -6,7 +6,7 @@
   <div class="tn-view tn-remote" role="tabpanel">
     <div class="tn-scroll">
       <div class="tn-form">
-        <h2 data-show="idle creating waiting">Add a real node</h2>
+        <h2 data-show="idle creating waiting">Add a node</h2>
 
         <div data-show="idle">
           <p>Another device, another browser or a Docker container becomes a node of the cluster in this tab.</p>
@@ -17,15 +17,25 @@
 
         <div class="tn-card" data-show="waiting">
           {{- /* Hidden until the release has the link (cluster.join with remote: true). */}}
-          <div class="tn-invite" data-el="link" hidden>
-            <div class="tn-qr" data-el="qr"></div>
-            <div>
-              <p class="tn-lead">Join with another browser or device</p>
-              <p class="tn-hint" data-el="code-note">Scan the code, or open <a data-el="url" target="_blank" rel="noopener">the link</a> there. Chrome or Edge 137, Firefox 153, Safari 27 (iOS 27).</p>
-              <p class="tn-error" data-el="code-error" role="alert"></p>
-              <div class="tn-buttons">
-                <button type="button" data-do="copylink" data-el="copylink">Copy link</button>
-                <button type="button" data-do="code" data-el="code-again" hidden>New link</button>
+          <div data-el="link" hidden>
+            <p class="tn-lead">Join with another browser or device</p>
+            {{- /* What runs there. A choice makes a new link. */}}
+            <fieldset class="tn-kinds" data-el="kinds">
+              <legend>Kubelet of the other browser</legend>
+              <label><input type="radio" data-el="virtual" value="virtual" checked><span>Virtual kubelet</span></label>
+              <label><input type="radio" data-el="real" value="real"><span>Real kubelet</span></label>
+            </fieldset>
+            <p class="tn-hint" data-kind="virtual">Runs only pods there. Also for phones and tablets.</p>
+            <p class="tn-hint" data-kind="real" hidden>Runs a whole node there: kubelet, containerd, kube-proxy. For a computer with up to 4 GB of memory to spare.</p>
+            <div class="tn-invite">
+              <div class="tn-qr" data-el="qr"></div>
+              <div>
+                <p class="tn-hint" data-el="code-note"><span data-kind="virtual">Scan the code, or open</span><span data-kind="real" hidden>On a computer, open</span> <a data-el="url" target="_blank" rel="noopener">the link</a><span data-kind="virtual"> there</span>. Chrome or Edge 137, Firefox 153, Safari 27<span data-kind="virtual"> (iOS 27)</span>.</p>
+                <p class="tn-error" data-el="code-error" role="alert"></p>
+                <div class="tn-buttons">
+                  <button type="button" data-do="copylink" data-el="copylink">Copy link</button>
+                  <button type="button" data-do="code" data-el="code-again" hidden>New link</button>
+                </div>
               </div>
             </div>
           </div>
@@ -59,7 +69,7 @@
           </div>
         </div>
 
-        <p class="tn-how" data-show="idle waiting">The node connects to this tab directly, with WebRTC. Another browser runs its pods in its page; the Docker container runs the real kubelet and containerd. Keep this tab open: the control plane is in it.</p>
+        <p class="tn-how" data-show="idle waiting">The node connects to this tab directly, with WebRTC. <span data-kind="virtual">Another browser runs only its pods, their kubelet stays in this one.</span><span data-kind="real" hidden>Another browser boots a whole node in a VM, like the Tab Node.</span> The Docker container always runs the real kubelet and containerd. Keep this tab open: the control plane is in it.</p>
 
         <p class="tn-state" role="status" data-el="status"></p>
         <p class="tn-hint" data-keep="yes" data-show="ready lost">After you remove the node here, delete its container, too: <code data-el="rm"></code></p>
