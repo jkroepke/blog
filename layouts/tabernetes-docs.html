@@ -1,0 +1,33 @@
+{{- /* /tabernetes/docs/: the docs of the view "Docs" of /tabernetes/ as a page of their
+       own, readable without JavaScript. */ -}}
+{{- partial "init.html" . -}}
+{{- $docs := partial "tabernetes/docs-content.html" . -}}
+{{- $app := relref . "/tabernetes" -}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {{ partial "tabernetes/head.html" . }}
+  </head>
+  <body class="tn" theme="dark">
+    <header class="tn-header">
+      <a class="tn-brand" href="{{ $app }}">Tabernetes</a>
+      <a href="{{ .RelPermalink }}" aria-current="page">Docs</a>
+      <a href="https://github.com/jkroepke/tabernetes">GitHub</a>
+      <a href="{{ site.Home.RelPermalink }}">Blog</a>
+    </header>
+    <main class="tn-docs tn-docs-page" id="main-content">
+      <h1>Tabernetes docs</h1>
+      <nav class="tn-toc" aria-label="On this page">
+        {{- range $docs.sections }}
+        <a href="#{{ .id }}">{{ .title }}</a>
+        {{- end }}
+      </nav>
+      {{- range $docs.sections }}
+      <section>{{ .html | safeHTML }}</section>
+      {{- end }}
+      <p><a class="tn-boot" href="{{ $app }}">Open the cluster</a></p>
+      <div class="tn-end">{{ $docs.end | safeHTML }}{{ partial "tabernetes/legal.html" . }}</div>
+    </main>
+    {{ partial "tabernetes/consent.html" . }}
+  </body>
+</html>

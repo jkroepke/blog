@@ -1,0 +1,547 @@
+/* /tabernetes/ and /tabernetes/docs/ (layouts/tabernetes.html and
+   layouts/tabernetes-docs.html). Always dark. The styles of the theme load
+   before this file, for the cookie dialog. */
+.tn {
+  --tn-border: #262a33;
+  --tn-muted: #aeb4c0;
+  --tn-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  background: #111318;
+  color: #d6d9e0;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  [hidden] { display: none !important; }
+  h1, h2, h3, strong { color: #fff; }
+  code { font-family: var(--tn-mono); }
+
+  :is(a, button):focus-visible {
+    outline: 2px solid #8fb4ff;
+    outline-offset: -2px;
+  }
+}
+
+.tn-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---- header ---- */
+.tn-header {
+  background: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--tn-border);
+  font-size: 15px;
+
+  strong, .tn-brand { margin-right: auto; font-size: 16px; font-weight: 700; }
+
+  a, button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--tn-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  a.tn-brand { padding: 0; color: #fff; }
+  a:hover, button:hover, [aria-expanded=true], [aria-current] { color: #fff; }
+}
+
+.tn-header-app strong { margin-right: 16px; }
+.tn-header-app .tn-first-link { margin-left: auto; }
+
+/* The numbers have a fixed width, so nothing moves when they change. */
+.tn-usage {
+  position: relative;
+  margin-left: auto;
+
+  + .tn-first-link { margin-left: 0; }
+  &[hidden] { display: none; }
+  &[hidden] + .tn-first-link { margin-left: auto; }
+
+  > button { gap: 16px; font-size: 13px; white-space: pre; cursor: default; }
+  /* Each value has the width of its longest text, so nothing jumps. */
+  b { display: inline-block; font: 13px var(--tn-mono); text-align: left; color: #d6d9e0; }
+  [data-total=cpu] { width: 4ch; }
+  [data-total=memory] { width: 6ch; }
+  [data-total=received], [data-total=sent] { width: 8ch; }
+  [data-disk=total] { width: 6ch; }
+  [hidden] { display: none; }
+}
+
+.tn-usage-split {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--tn-border);
+  border-radius: 6px;
+  background: #181b21;
+  visibility: hidden;
+
+  .tn-usage:hover &, .tn-usage:focus-within &, &[data-open] { visibility: visible; }
+
+  table { width: 100%; margin: 0; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 4px 0 4px 16px; border: 0; background: none; text-align: right; white-space: nowrap; }
+  th { font-weight: 400; color: var(--tn-muted); }
+  [scope=row] { padding-left: 0; text-align: left; color: #d6d9e0; }
+  tbody td { min-width: 8ch; font-family: var(--tn-mono); }
+  p { margin: 8px 0 0; font-size: 13px; color: var(--tn-muted); }
+}
+
+.tn-power {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tn-border);
+  font-size: 13px;
+
+  span { flex: 1; color: #d6d9e0; }
+  button { min-height: 32px; border: 1px solid var(--tn-border); border-radius: 6px; font-size: 13px; color: #d6d9e0; }
+  button:disabled { opacity: .5; cursor: default; }
+  .tn-danger { border-color: #7d3b3a; color: #f59a96; }
+  .tn-danger:hover:enabled { background: #7d3b3a; color: #fff; }
+}
+
+@media (max-width: 1219.98px) {
+  .tn-usage-net, .tn-usage-disk { display: none; }
+}
+
+.tn-tabrow, .tn-subtabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  button { flex: none; min-height: 52px; font-size: 15px; }
+  [aria-selected=true] { color: #fff; box-shadow: inset 0 -2px 0 #6f9dff; }
+}
+
+.tn-tabrow { min-width: 0; }
+.tn-tabrow [role=tablist] { display: contents; }
+.tn-tabrow #tn-tab-docs { order: 2; }
+.tn-tabrow #tn-remote-add { order: 1; min-width: 44px; justify-content: center; font-size: 20px; }
+
+/* The views lie on top of each other. The hidden ones keep their size, so the
+   terminal does not shrink and needs no new layout when it comes back. */
+.tn-views { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+
+.tn-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+
+  &[inert] { visibility: hidden; }
+}
+
+/* ---- start screen ---- */
+.tn-start {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  overflow-y: auto;
+  text-align: center;
+
+  /* Centered, but a small window can still scroll to the top. */
+  &::before, &::after { content: ""; flex: 1; }
+
+  h1, h2 {
+    margin: 0;
+    max-width: 15em;
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 650;
+    line-height: 1.12;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+
+  p { margin: 0; max-width: 34em; font-size: 17px; color: var(--tn-muted); text-wrap: balance; }
+  p a { color: #8fb4ff; }
+}
+
+.tn-boot, .tn a.tn-boot {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 6px;
+  background: #326ce5;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { background: #2b5fcc; }
+  &:focus-visible { outline-offset: 2px; }
+}
+
+.tn-size { font-size: 14px; color: #8f96a3; }
+
+.tn .tn-legal {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 14px;
+
+  a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #8f96a3; text-decoration: none; }
+  a:hover { color: #fff; }
+}
+
+/* ---- terminal: the ids and most classes belong to the release ---- */
+.tabernetes-wrap { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: #0d1117; overflow: hidden; }
+.tabernetes-terminal { grid-area: 1 / 1; min-width: 0; background: #0d1117; overflow: hidden; }
+/* The padding belongs on .xterm: the fit addon subtracts it there, but it
+   counts the full height of the parent, so padding on the parent pushes the
+   last row under the bar. */
+.tabernetes-terminal .xterm { padding: 12px 20px; }
+.tabernetes-terminal .xterm .xterm-viewport { background: none; }
+
+/* The status line goes to a second row when it does not fit beside the buttons. */
+.tn-bar { grid-area: 2 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 20px; border-top: 1px solid var(--tn-border); background: #111318; }
+
+.tn-examples {
+  flex: 0 1 auto;
+  max-width: 100%;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #343945;
+    border-radius: 6px;
+    background: none;
+    color: #d6d9e0;
+    font: 13px var(--tn-mono);
+    cursor: pointer;
+
+    &:hover:enabled { border-color: #6b7486; color: #fff; }
+    &:disabled { color: #8f96a3; cursor: default; }
+  }
+}
+
+.tn-side { flex: 1 0 auto; max-width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+
+.tabernetes-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 13px;
+  color: var(--tn-muted);
+  white-space: nowrap;
+
+  .tabernetes-node + .tabernetes-node, .tabernetes-port { margin-left: 1.5em; }
+  a.tabernetes-port { display: inline-flex; align-items: center; min-height: 44px; color: #8fb4ff; }
+  a.tabernetes-port:hover { text-decoration: underline; }
+}
+
+.tabernetes-fullscreen, .tabernetes-vnc-close {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #343945;
+  border-radius: 6px;
+  background: #181b21;
+  color: #d6d9e0;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover { color: #fff; }
+}
+
+.tabernetes-vnc-close { position: absolute; top: 8px; left: 20px; z-index: 5; }
+.tabernetes-wrap:fullscreen, .tabernetes-wrap.tabernetes-fs { position: fixed; inset: 0; z-index: 9999; }
+/* vnc and doom (web/src/vnc.js of Tabernetes): the screen covers the terminal. */
+.tabernetes-vnc { grid-area: 1 / 1; position: relative; z-index: 4; min-width: 0; min-height: 0; display: flex; background: #000; }
+.tabernetes-vnc-screen { flex: 1; min-width: 0; min-height: 0; }
+
+/* The download while the cluster or the node boots: a thin bar at the end of the log. */
+.tn-download {
+  grid-area: 1 / 1;
+  align-self: end;
+  z-index: 1;
+  padding: 8px 20px 12px;
+  background: #0d1117;
+  color: var(--tn-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  &[hidden] { display: none; }
+  progress { display: block; width: 100%; height: 4px; margin-top: 8px; border: 0; border-radius: 2px; background: #252a33; overflow: hidden; appearance: none; }
+  progress::-webkit-progress-bar { background: #252a33; }
+  progress::-webkit-progress-value { background: #8fb4ff; }
+  progress::-moz-progress-bar { background: #8fb4ff; }
+}
+
+/* ---- node ---- */
+.tn-node { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: #0d1117; }
+.tn-log { grid-area: 1 / 1; margin: 0; padding: 12px 20px; overflow: auto; font: 13px/1.5 var(--tn-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tn-log:focus-visible { outline: 2px solid #8fb4ff; outline-offset: -2px; }
+.tn-quiet { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--tn-muted); font-size: 13px; cursor: pointer; }
+.tn-quiet:hover { color: #fff; }
+
+.tn-shell { grid-area: 1 / 1; }
+.tn-node > [hidden], .tn-switch[hidden] { display: none; }
+
+.tn-switch {
+  flex: none;
+  display: flex;
+
+  button { min-height: 44px; padding: 0 14px; border: 1px solid #343945; background: none; color: var(--tn-muted); font-size: 13px; cursor: pointer; }
+  button:first-child { border-radius: 6px 0 0 6px; }
+  button:last-child { border-left: 0; border-radius: 0 6px 6px 0; }
+  button:hover:enabled { color: #fff; }
+  button:disabled { cursor: default; }
+  [aria-pressed=true] { background: #262b35; color: #fff; }
+}
+.tn-node-status { flex: 1 1 auto; font-size: 14px; }
+.tn-node .tn-bar { min-height: 60px; }
+.tn .tn-note { color: #e8b04b; font-size: 15px; }
+
+.tn-dot { width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #e8a33d; }
+.tn-dot[data-state=ready] { background: #5fd38d; }
+.tn-dot[data-state=failed] { background: #f2706b; }
+
+/* ---- remote nodes ---- */
+.tn-remote .tn-scroll { border-top: 0; }
+.tn-form {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-size: 16px;
+  line-height: 1.6;
+
+  h2 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; color: #fff; }
+  p { margin: 0 0 16px; }
+  h2 { margin-bottom: 20px; }
+
+  input:not([type=checkbox]), select {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #3a3f4b;
+    border-radius: 6px;
+    background: #0d1117;
+    color: #d6d9e0;
+    font: 14px var(--tn-mono);
+  }
+  /* The arrow of the browser sticks to the border. This one is 12px away, as the text. */
+  select {
+    max-width: 100%;
+    padding-right: 36px;
+    appearance: none;
+    background: #0d1117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23d6d9e0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 4 6 8.5 10.5 4'/%3E%3C/svg%3E") no-repeat right 12px center;
+    font-family: inherit;
+    text-overflow: ellipsis;
+  }
+  input::placeholder { color: #8f96a3; opacity: 1; }
+  input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #6f9dff; }
+  [aria-invalid=true] { border-color: #f2706b; }
+
+  .tn-lead { margin: 0 0 8px; font-size: 18px; font-weight: 600; color: #fff; }
+  a { color: #8fb4ff; }
+
+  .tn-invite { display: flex; align-items: center; gap: 24px; }
+  .tn-invite p:last-of-type { margin: 0; }
+  .tn-qr { flex: none; box-sizing: border-box; width: 200px; height: 200px; border-radius: 8px; background: #fff; overflow: hidden; }
+  .tn-qr svg { display: block; width: 100%; height: 100%; }
+  .tn-qr.tn-void { opacity: .15; }
+  .tn-or { display: flex; align-items: center; gap: 16px; margin: 24px 0; color: var(--tn-muted); }
+  .tn-or::before, .tn-or::after { content: ""; flex: 1; border-top: 1px solid var(--tn-border); }
+
+  .tn-line { display: flex; gap: 8px; margin-bottom: 8px; }
+  .tn-line input { flex: 1; text-overflow: ellipsis; }
+  .tn-line button { flex: none; min-width: 90px; min-height: 44px; border: 1px solid #3a3f4b; border-radius: 6px; background: none; color: #d6d9e0; font: inherit; font-size: 14px; cursor: pointer; }
+  .tn-line button:hover { border-color: #6b7486; color: #fff; }
+
+  .tn-options { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; font-size: 14px; color: var(--tn-muted); }
+  .tn-options label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; }
+  .tn-how { margin-top: 28px; font-size: 14px; color: var(--tn-muted); }
+  [hidden] { display: none !important; }
+
+  .tn-hint { font-size: 14px; color: var(--tn-muted); }
+  .tn-error { color: #f59a96; font-size: 14px; }
+  .tn-error:empty, .tn-state:empty { display: none; }
+  .tn-state { margin-top: 16px; font-size: 17px; color: #fff; }
+
+  .tn-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+  .tn-buttons:not(:has(> :not([hidden]))) { display: none; }
+  .tn-buttons button:not(.tn-boot) { min-height: 48px; padding: 0 16px; border: 1px solid #3a3f4b; border-radius: 6px; background: none; color: #d6d9e0; font: inherit; cursor: pointer; }
+  .tn-buttons .tn-boot { margin: 0; }
+}
+
+/* The whole page of a browser that is a node. */
+.tn-as-node { position: fixed; inset: 0; background: #0d1117; color: #d6d9e0; }
+
+/* ---- docs ---- */
+.tn-view-docs { background: #181b21; }
+.tn-tabs { flex: none; display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 720px; margin: 0 auto; padding: 0 14px; }
+
+.tn-subtabs {
+  flex: 1;
+  min-width: 0;
+
+  button { padding: 0 10px; border: 0; background: none; color: var(--tn-muted); font-family: inherit; cursor: pointer; }
+  button:hover { color: #fff; }
+}
+
+.tn-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tn-muted);
+  cursor: pointer;
+
+  &:hover { color: #fff; }
+}
+
+.tn-scroll { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--tn-border); }
+
+.tn-docs {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 24px 24px;
+
+  h1 { margin: 0; font-size: 36px; line-height: 1.2; letter-spacing: -.02em; }
+  h2 { margin: 0 0 16px; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
+  h3 { margin: 28px 0 0; font-size: 18px; line-height: 1.4; }
+  h3 code { font-size: 15px; overflow-wrap: anywhere; }
+  p { margin: 8px 0 16px; }
+  :is(p, li, .tn-diagram) code { font-size: .9em; color: #fff; }
+  p a { color: #8fb4ff; text-decoration: underline; text-underline-offset: .2em; }
+}
+
+.tn-docs-page {
+  padding-top: 48px;
+
+  section { margin-top: 48px; }
+}
+
+.tn-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 8px;
+
+  a { display: inline-flex; align-items: center; min-height: 44px; color: #8fb4ff; }
+}
+
+.tn-command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+
+  h3 { flex: 1; min-width: 0; margin: 0; }
+
+  button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #4a5263;
+    border-radius: 6px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover:enabled { border-color: #8f96a3; }
+    &:disabled { color: #8f96a3; cursor: default; }
+  }
+}
+
+.tn-end { margin-top: 32px; padding-top: 8px; border-top: 1px solid var(--tn-border); color: var(--tn-muted); }
+.tn-end .tn-legal { margin: 0 -10px; }
+
+.tn-diagram {
+  margin: 24px 0;
+  font-size: 14px;
+  line-height: 1.4;
+
+  .tn-box { padding: 14px 16px; border: 1px solid #3d4452; border-radius: 6px; }
+  .tn-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tn-pair-tabs { margin-top: 12px; }
+  .tn-part { padding: 10px 12px; border-radius: 4px; background: #252a33; }
+  .tn-plane { background: #20407f; color: #dfe8fb; }
+  .tn-line { width: 2px; height: 18px; margin: 0 auto; background: #6b7486; }
+  .tn-link { display: flex; align-items: center; gap: 12px; padding-left: 32px; color: var(--tn-muted); }
+  .tn-link .tn-line { height: 34px; margin: 0; }
+  .tn-box .tn-link { padding-left: 15px; }
+  /* Both boxes are as high as the higher one. */
+  .tn-way { display: flex; flex-direction: column; }
+  .tn-way .tn-box { flex: 1; }
+  .tn-link code { white-space: nowrap; }
+  .tn-way .tn-line { flex: none; align-self: stretch; height: auto; min-height: 34px; }
+}
+
+@media (max-width: 759.98px) {
+  /* The name and the links, below them the tabs and the short form of the usage. */
+  .tn-header-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0 4px 0 12px;
+
+    .tn-tabrow { grid-row: 2; margin-left: -12px; }
+    .tn-tabrow button { min-height: 44px; }
+    .tn-usage { grid-area: 2 / 2 / auto / span 2; }
+    &:has(.tn-usage[hidden]) .tn-tabrow { grid-column: 1 / -1; }
+  }
+  .tn-usage > button { gap: 10px; padding: 0 8px; font-size: 0; }
+  .tn-usage-split { right: 4px; box-sizing: border-box; max-width: calc(100vw - 8px); padding: 8px; }
+  .tn-usage-split table { font-size: 12px; }
+  .tn-usage-split :is(th, td) { padding-left: 6px; }
+  .tn-usage-split tbody td { min-width: 0; }
+  /* The question about the statistics is at the bottom of the window. While it is open, the
+     start button stays above it, or can be scrolled there. */
+  body:has(.consent[open]) .tn-start { padding-bottom: min(24rem, 60vh); }
+  .tn-log { padding: 8px 12px; }
+  .tn-download { padding: 8px 12px 10px; }
+  .tn-form { padding: 24px 16px; }
+  .tn-form .tn-invite { gap: 16px; }
+  .tn-form .tn-qr { width: 140px; height: 140px; }
+  .tabernetes-terminal .xterm { padding: 8px 12px; }
+  .tn-bar { padding: 8px 12px; }
+  /* All examples in view, where the height allows it. */
+  @media (min-height: 700px) { .tn-examples { flex-wrap: wrap; } }
+  .tn-side { flex: 1 1 100%; justify-content: space-between; }
+  .tabernetes-status { white-space: normal; }
+}

@@ -1,0 +1,93 @@
+{{- /* /tabernetes/: an app page as high as the window, without the header, the
+       column and the footer of the theme. The start screen and the terminal come
+       from the shortcode "tabernetes", the docs from content/tabernetes-docs/. */ -}}
+{{- partial "init.html" . -}}
+{{- $docs := partial "tabernetes/docs-content.html" . -}}
+{{- $js := resources.Get "js/tabernetes-page.js" | minify | fingerprint -}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {{ partial "tabernetes/head.html" . }}
+    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  </head>
+  <body class="tn tn-app" theme="dark">
+    <header class="tn-header tn-header-app">
+      <strong>Tabernetes</strong>
+      <div class="tn-tabrow">
+      <div class="tn-tablist" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tn-tab-control" aria-controls="tn-view-control" aria-selected="true" data-view="">Control plane</button>
+        <button type="button" role="tab" id="tn-tab-node" aria-controls="tn-view-node" aria-selected="false" tabindex="-1" data-view="#node">Tab Node<span class="tn-dot" id="tn-node-dot" hidden></span></button>
+        <button type="button" role="tab" id="tn-tab-docs" aria-controls="tn-view-docs" aria-selected="false" tabindex="-1" data-view="#docs">Docs</button>
+      </div>
+      {{- /* Before "Docs" on the screen (order in the CSS): it is no tab. */}}
+      <button type="button" id="tn-remote-add" aria-label="Add a remote node" title="Add a remote node">+</button>
+      </div>
+      {{- /* What the cluster uses in this tab. Hidden until the release tells it
+             (assets/js/tabernetes-page.js). */}}
+      <div class="tn-usage" id="tn-usage" hidden>
+        <button type="button" id="tn-usage-total" aria-label="Usage of CPU, memory, network and disk" aria-describedby="tn-usage-split">
+          <span>CPU <b data-total="cpu"></b></span>
+          <span><span class="tn-usage-word">Memory </span><b data-total="memory"></b></span>
+          <span class="tn-usage-net" title="Received">↓ <b data-total="received"></b></span>
+          <span class="tn-usage-net" title="Sent">↑ <b data-total="sent"></b></span>
+          <span class="tn-usage-disk" hidden>Disk <b data-disk="total"></b></span>
+        </button>
+        <div class="tn-usage-split" id="tn-usage-split">
+          <table>
+            <thead><tr><td></td><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">Received</th><th scope="col">Sent</th></tr></thead>
+            <tbody>
+              <tr data-part="controlPlane"><th scope="row">Control plane</th><td></td><td></td><td>–</td><td>–</td></tr>
+              <tr data-part="pods"><th scope="row">Pods</th><td></td><td></td><td></td><td></td></tr>
+              <tr data-part="nodes"><th scope="row">Node</th><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <p>What runs in this tab. 100% is one CPU core.</p>
+          <p data-disk="line" hidden></p>
+          {{- /* Hidden until the release can do it. */}}
+          <div class="tn-power" id="tn-power" hidden>
+            <span id="tn-power-text" role="status"></span>
+            <button type="button" data-power="shutdown" title="Stops the cluster and frees CPU and memory. It is kept.">Shutdown</button>
+            <button type="button" class="tn-danger" data-power="ask" title="Deletes the cluster, files and images.">Purge</button>
+            <button type="button" data-power="cancel" hidden>Cancel</button>
+            <button type="button" class="tn-danger" data-power="purge" hidden>Purge</button>
+          </div>
+        </div>
+      </div>
+      <a class="tn-first-link" href="https://github.com/jkroepke/tabernetes">GitHub</a>
+      <a href="{{ site.Home.RelPermalink }}">Blog</a>
+    </header>
+    {{- /* All views keep their size and stay alive: the terminal measures its own. */}}
+    <main class="tn-views" id="main-content">
+      <div class="tn-view" role="tabpanel" id="tn-view-control" aria-labelledby="tn-tab-control">
+        {{ .Content }}
+      </div>
+      <div class="tn-view" role="tabpanel" id="tn-view-node" aria-labelledby="tn-tab-node" inert>
+        {{ partial "tabernetes/node.html" . }}
+      </div>
+      {{- /* The remote nodes are added here. */}}
+      {{ partial "tabernetes/remote.html" . }}
+      <div class="tn-view tn-view-docs" role="tabpanel" id="tn-view-docs" aria-labelledby="tn-tab-docs" inert>
+        <div class="tn-tabs">
+          <div class="tn-subtabs" role="tablist" aria-label="Docs">
+            {{- range $i, $s := $docs.sections }}
+            <button type="button" role="tab" id="tab-{{ .id }}" aria-controls="panel-{{ .id }}" aria-selected="{{ eq $i 0 }}"{{ if $i }} tabindex="-1"{{ end }}>{{ .title }}</button>
+            {{- end }}
+          </div>
+          <a class="tn-icon" href="{{ $docs.page.RelPermalink }}" aria-label="Open the docs as a page" title="Open as a page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </div>
+        <div class="tn-scroll" id="tn-docs-scroll">
+          <div class="tn-docs">
+            {{- range $i, $s := $docs.sections }}
+            <section role="tabpanel" id="panel-{{ .id }}" aria-labelledby="tab-{{ .id }}"{{ if $i }} hidden{{ end }}>
+              {{- /* A heading that is a command gets a button that runs it. */}}
+              {{ .html | replaceRE `(?s)(<h3[^>]*>\s*<code>([^<]+)</code>\s*</h3>)` `<div class="tn-command">$1<button type="button" data-run="$2" aria-label="Run $2">Run</button></div>` | safeHTML }}
+            </section>
+            {{- end }}
+            <div class="tn-end">{{ $docs.end | safeHTML }}{{ partial "tabernetes/legal.html" . }}</div>
+          </div>
+        </div>
+      </div>
+    </main>
+    {{ partial "tabernetes/consent.html" . }}
+  </body>
+</html>

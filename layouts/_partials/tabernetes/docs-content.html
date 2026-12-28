@@ -1,0 +1,16 @@
+{{- /* The docs (content/tabernetes-docs/index.md) for its own page and for the
+       view "Docs" of /tabernetes/. Returns a dict: "sections", one per "##" heading, each
+       with "id", "title" and "html", and "end", the text after the "---". */ -}}
+{{- $page := site.GetPage "/tabernetes-docs" -}}
+{{- $content := $page.Content | replaceRE `<a [^>]*class="?header-mark[^>]*>\s*</a>` "" -}}
+{{- /* LoveIt wraps the text of a heading in a second anchor. */ -}}
+{{- $content = $content | replaceRE `(?s)<span id="?loveit-heading-[^>]*>(.*?)</span>` "$1" -}}
+{{- $parts := split $content "<hr>" -}}
+{{- $sections := slice -}}
+{{- range after 1 (split (index $parts 0) "<h2") -}}
+  {{- $html := printf "<h2%s" . -}}
+  {{- $id := index (index (findRESubmatch `<h2[^>]*\sid="?([^" >]+)` $html 1) 0) 1 -}}
+  {{- $title := index (findRE `(?s)<h2.*?</h2>` $html 1) 0 | plainify | strings.TrimSpace -}}
+  {{- $sections = $sections | append (dict "id" $id "title" $title "html" $html) -}}
+{{- end -}}
+{{- return dict "page" $page "sections" $sections "end" (index $parts 1) -}}

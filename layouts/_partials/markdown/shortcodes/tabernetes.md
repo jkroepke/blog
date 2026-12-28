@@ -2,3 +2,7 @@
 {{- with .Page.OutputFormats.Get "html" -}}
 *The terminal runs on the HTML page: <{{ .Permalink }}>*
 {{- end -}}
+{{- with site.GetPage "/tabernetes-docs" }}
+
+How it works, examples and limits: [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ else }}{{ .Permalink }}{{ end }})
+{{- end -}}

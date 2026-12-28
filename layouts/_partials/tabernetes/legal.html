@@ -1,0 +1,8 @@
+{{- /* The legal links of the theme's footer. Context: the page. */ -}}
+<p class="tn-legal">
+  <a href="{{ relref . "/privacy" }}">Privacy</a>
+  <a href="{{ relref . "/legal" }}">Legal</a>
+  {{- if partial "function/consent.html" . }}
+  <a href="#cookie-settings">{{ T "cookieconsentSettings" }}</a>
+  {{- end }}
+</p>

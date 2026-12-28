@@ -66,16 +66,18 @@ The search of the site runs in your browser. Your search terms are not sent to a
 
 ## Tabernetes
 
-The page [Tabernetes](/tabernetes/) runs a Kubernetes cluster in your browser. Nothing of it starts before you press "Boot the cluster". After that:
+The page [Tabernetes](/tabernetes/) runs a Kubernetes cluster in your browser. Nothing of it starts before you press a button, for example "Boot the cluster" or "Join with this browser". After that:
 
-* **Storage in your browser:** the cluster state, the files of the home directory and container images are stored in your browser (IndexedDB, the origin private file system and the Cache Storage). This data stays on your device. The command `forget` deletes it, and so does clearing the site data in your browser.
-* **Container images:** when a pod in your tab pulls an image, the request goes to a registry mirror that I operate, and from there to the registry. The mirror receives your IP address and the name of the image. There is one mirror per registry:
+* **Storage in your browser:** the cluster state, the files of the home directory and container images are stored in your browser (IndexedDB, the origin private file system and the Cache Storage). This data stays on your device. The command `forget` and the button "Purge" delete it, and so does clearing the site data in your browser.
+* **Marker of a joined browser:** a browser that joins a cluster by a link keeps a small marker in its `sessionStorage`, so that it joins again after a reload. The marker holds no personal data and is gone when you leave the cluster or close the tab.
+* **Container images:** when a pod in your tab pulls an image, the request goes to a registry mirror that I operate, and from there to the registry. The mirror receives the name of the image and your IP address, which it does not log. There is one mirror per registry:
   * `tabernetes-mirror-docker-io.oracle.jkroepke.de` for Docker Hub
   * `tabernetes-mirror-ghcr-io.oracle.jkroepke.de` for the GitHub Container Registry
   * `tabernetes-mirror-quay-io.oracle.jkroepke.de` for quay.io
   * `tabernetes-mirror-registry-k8s-io.oracle.jkroepke.de` for registry.k8s.io
 * **`llm`:** the command downloads model weights directly from Hugging Face (huggingface.co), which receives your IP address.
-* **`join`:** to connect a node, your browser opens a WebRTC connection. To find a route, it asks a STUN server of Google (`stun.l.google.com`), which receives your IP address. With `join --keep`, encrypted connection data also passes through the relay service ntfy.sh.
+* **`join`:** to connect a node, your browser opens a WebRTC connection. To find a route, it asks a STUN server of Google (`stun.l.google.com`), which receives your IP address. Your browser and the node, for example another browser, also get the IP address of each other.
+* **`join --remote`, `join --keep` and "Remote Node" on the page:** your browser also connects to my own relay service (`tabernetes-relay.oracle.jkroepke.de`), which receives your IP address. The relay keeps the address only in memory, to limit the number of requests, and does not log it. The connection data that passes through it is encrypted and stays in its memory for 2 minutes.
 * **`wget` and similar commands** connect to the address that you type.
 
 The legal basis is Art. 6 (1) (f) GDPR: these connections are needed to provide the function that you started.

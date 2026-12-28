@@ -20,7 +20,7 @@
 {{- /* Pull-through mirrors that send CORS headers, one per registry. The login
        is no secret, it only keeps simple bots away. "parts" is the index
        service on the same host: with it, a pod starts before its whole image is
-       there. Releases up to v2.2.0 ignore it. */ -}}
+       there. */ -}}
 {{- $registry := dict -}}
 {{- range $domain, $name := dict "docker.io" "docker-io" "ghcr.io" "ghcr-io" "quay.io" "quay-io" "registry.k8s.io" "registry-k8s-io" -}}
   {{- $host := printf "tabernetes-mirror-%s.oracle.jkroepke.de" $name -}}
@@ -29,6 +29,9 @@
     "parts" (printf "https://%s" $host)
   )) -}}
 {{- end -}}
+{{- /* The ntfy server through which a kept node ("join --keep") and the browser that opens a
+       join link find this page, end-to-end encrypted. It takes only topics of Tabernetes. */ -}}
+{{- $relay := "https://tabernetes-relay.oracle.jkroepke.de" -}}
 {{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
 <p><em>The Tabernetes terminal is missing.</em></p>
@@ -47,73 +50,47 @@
 {{- $init = $init | fingerprint -}}
 {{- with $nodeKernel }}{{ $nodeKernel = . | fingerprint }}{{ end -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-<style>
-  .tabernetes-wrap { position: relative; display: flex; flex-direction: column; border-radius: 6px; background: #0d1117; overflow: hidden; }
-  .tabernetes-terminal { height: 70vh; min-height: 420px; background: #0d1117; overflow: hidden; box-sizing: border-box; }
-  /* The padding belongs on .xterm: the fit addon subtracts it there, but it
-     counts the full height of the parent, so padding on the parent pushes the
-     last row under the status line. */
-  .tabernetes-terminal .xterm { padding: 8px; }
-  .tabernetes-status { padding: 4px 12px; font: .8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #8b949e; background: #161b22; border-top: 1px solid #30363d; white-space: nowrap; overflow-x: auto; }
-  .tabernetes-status .tabernetes-node + .tabernetes-node, .tabernetes-status .tabernetes-port { margin-left: 1.5em; }
-  .tabernetes-status a.tabernetes-port { color: #58a6ff; text-decoration: none; }
-  .tabernetes-status a.tabernetes-port:hover { text-decoration: underline; }
-  .tabernetes-wrap[hidden] { display: none; }
-  .tabernetes-start { display: block; margin: 1rem auto; padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-  .tabernetes-fullscreen { position: absolute; top: 8px; right: 16px; z-index: 5; padding: .2rem .5rem; font-size: .8rem; color: #c9d1d9; background: #21262d; border: 1px solid #30363d; border-radius: 4px; cursor: pointer; opacity: .7; }
-  .tabernetes-fullscreen:hover { opacity: 1; }
-  .tabernetes-wrap:fullscreen, .tabernetes-wrap.tabernetes-fs { position: fixed; inset: 0; z-index: 9999; background: #0d1117; }
-  .tabernetes-wrap:fullscreen, .tabernetes-wrap.tabernetes-fs { border-radius: 0; }
-  .tabernetes-wrap:fullscreen .tabernetes-terminal, .tabernetes-wrap.tabernetes-fs .tabernetes-terminal { flex: 1; height: auto; min-height: 0; }
-  /* vnc and doom (web/src/vnc.js of Tabernetes): the screen covers the terminal. */
-  .tabernetes-vnc { position: absolute; inset: 0; z-index: 4; display: flex; background: #000; }
-  .tabernetes-vnc-screen { flex: 1; min-width: 0; min-height: 0; }
-  .tabernetes-vnc-close { position: absolute; top: 8px; left: 16px; z-index: 5; padding: .2rem .5rem; font-size: .8rem; color: #c9d1d9; background: #21262d; border: 1px solid #30363d; border-radius: 4px; cursor: pointer; opacity: .7; }
-  .tabernetes-vnc-close:hover { opacity: 1; }
-</style>
+{{- /* The styles are in assets/css/tabernetes.css. The script of the page,
+       assets/js/tabernetes-page.js, reads this: the module, and options of its
+       createCluster (docs/Embedding.md of the release). */}}
+{{- $files := dict "wasm" $wasm.RelPermalink "unzstd" $worker.RelPermalink "gpuWorker" $gpu.RelPermalink "cluster" $cluster.RelPermalink "vmWorker" $vmWorker.RelPermalink "vmKernel" $kernel.RelPermalink "vmCPU" $cpu.RelPermalink "vmInit" $init.RelPermalink -}}
+{{- with $nodeKernel }}{{ $files = merge $files (dict "vmNodeKernel" .RelPermalink) }}{{ end -}}
+{{- $options := dict "files" $files "size" (len $wasm.Content) "registry" $registry "relay" $relay }}
+{{- /* The version is for the debug log. */}}
+{{- $version := "" }}
+{{- with "assets/tabernetes/.version" }}{{ if fileExists . }}{{ $version = readFile . | strings.TrimSpace }}{{ end }}{{ end }}
+<script type="application/json" id="tabernetes-options">{{ dict "version" $version "module" $js.RelPermalink "options" $options | jsonify | safeJS }}</script>
+<section class="tn-start" id="tabernetes-hero">
+  <h1>A real Kubernetes cluster in your browser tab</h1>
+  <p>The upstream control plane, compiled to WebAssembly. Nothing to install, no server behind it.</p>
+  <button class="tn-boot" id="tabernetes-start" type="button" data-label-boot="Boot the cluster" data-label-join="Join the cluster" data-label-start="Start the cluster">Boot the cluster</button>
+  <span class="tn-size" data-cluster="none">Downloads {{ math.Round (div (float (len $wasm.Content)) 1048576) }} MB</span>
+  <span class="tn-size" data-cluster="elsewhere" hidden>Another tab has already booted the control plane. This tab joins it.</span>
+  <span class="tn-size" data-cluster="shutdown" hidden>The cluster is shut down. Its objects, files and images are kept.</span>
+  <span class="tn-size" data-cluster="poweroff" hidden>The cluster, its files and its images are deleted.</span>
+  <p class="tn-error" id="tabernetes-error" role="alert"></p>
+  <noscript><p>The cluster needs JavaScript. The <a href="{{ relref .Page "/tabernetes-docs" }}">docs</a> work without it.</p></noscript>
+  {{ partial "tabernetes/legal.html" .Page }}
+</section>
 <div class="tabernetes-wrap" id="tabernetes-wrap" hidden>
-  <div class="tabernetes-terminal" id="tabernetes" data-wasm="{{ $wasm.RelPermalink }}" data-worker="{{ $worker.RelPermalink }}" data-gpu-worker="{{ $gpu.RelPermalink }}" data-cluster="{{ $cluster.RelPermalink }}" data-size="{{ len $wasm.Content }}" data-vm-worker="{{ $vmWorker.RelPermalink }}" data-vm-kernel="{{ $kernel.RelPermalink }}" data-vm-cpu="{{ $cpu.RelPermalink }}" data-vm-init="{{ $init.RelPermalink }}"{{ with $nodeKernel }} data-vm-node-kernel="{{ .RelPermalink }}"{{ end }} data-registry="{{ $registry | jsonify }}"></div>
-  <div class="tabernetes-status" id="tabernetes-status" aria-live="polite"></div>
-  <button class="tabernetes-fullscreen" id="tabernetes-fullscreen" type="button" title="Full screen (Esc to leave)">Full screen</button>
+  <div class="tabernetes-terminal" id="tabernetes"></div>
+  <div class="tn-download" id="tn-download" hidden><span></span><progress aria-label="Download of the control plane"></progress></div>
+  <div class="tn-bar">
+    <div class="tn-examples" role="group" aria-label="Examples">
+      <button type="button" data-run="tour" title="A walk through the cluster" disabled>tour</button>
+      <button type="button" data-run="kubectl get nodes" title="This tab is a node" disabled>kubectl get nodes</button>
+      <button type="button" data-run="kubectl run nginx --image=nginx:alpine" title="A container from Docker Hub" disabled>kubectl run nginx</button>
+      <button type="button" data-run="kubectl run java --image=eclipse-temurin:25-jre-alpine -it --rm --restart=Never -- java -version" title="Java 25 from Docker Hub, about 80 MB the first time" disabled>java -version</button>
+      <button type="button" data-run="kubectl run stress-ng --rm -ti --image ghcr.io/alexei-led/stress-ng:latest -- --cpu 1 --cpu-method matrixprod --metrics-brief -t 60" title="One CPU at full load, takes one minute" disabled>stress test</button>
+      <button type="button" data-run="join" title="Add a real node with Docker" disabled>join</button>
+      <button type="button" data-run="llm" title="A language model on your GPU" disabled>llm</button>
+      <button type="button" data-run="doom" title="Shoot pods, needs a node from join" disabled>doom</button>
+    </div>
+    <div class="tn-side">
+      <div class="tabernetes-status" id="tabernetes-status" aria-live="polite"></div>
+      <button class="tn-quiet" type="button" data-debug title="Saves a text file for a bug report">Debug log</button>
+      <button class="tabernetes-fullscreen" id="tabernetes-fullscreen" type="button" title="Full screen (Esc to leave)">Full screen</button>
+    </div>
+  </div>
 </div>
-<button class="tabernetes-start" id="tabernetes-start" type="button">Boot the cluster (downloads ~{{ math.Round (div (float (len $wasm.Content)) 1048576) }} MB)</button>
-<script>
-  (() => {
-    const wrap = document.getElementById("tabernetes-wrap");
-    const btn = document.getElementById("tabernetes-fullscreen");
-    // Browsers without element full screen (iPhone Safari) get a fixed overlay instead.
-    const isFull = () => document.fullscreenElement === wrap || wrap.classList.contains("tabernetes-fs");
-    const label = () => { btn.textContent = isFull() ? "Exit full screen" : "Full screen"; };
-    btn.addEventListener("click", () => {
-      if (document.fullscreenElement === wrap) document.exitFullscreen();
-      else if (wrap.classList.contains("tabernetes-fs")) wrap.classList.remove("tabernetes-fs");
-      else if (wrap.requestFullscreen) {
-        const overlay = () => { if (document.fullscreenElement !== wrap) { wrap.classList.add("tabernetes-fs"); label(); } };
-        wrap.requestFullscreen().catch(overlay);
-        // Embedded browsers (Electron) may never settle the promise.
-        setTimeout(overlay, 500);
-      }
-      else wrap.classList.add("tabernetes-fs");
-      label();
-      wrap.querySelector(".xterm-helper-textarea")?.focus();
-    });
-    document.addEventListener("fullscreenchange", () => {
-      if (document.fullscreenElement === wrap) wrap.classList.remove("tabernetes-fs");
-      label();
-    });
-    document.addEventListener("keydown", (e) => {
-      // In the VNC screen, Escape belongs to the remote side (the Doom menu).
-      if (e.key === "Escape" && wrap.classList.contains("tabernetes-fs") && !e.target.closest?.(".tabernetes-vnc")) { wrap.classList.remove("tabernetes-fs"); label(); }
-    });
-    document.getElementById("tabernetes-start").addEventListener("click", (e) => {
-      e.target.remove();
-      wrap.hidden = false;
-      const s = document.createElement("script");
-      s.type = "module";
-      s.src = "{{ $js.RelPermalink }}";
-      s.integrity = "{{ $js.Data.Integrity }}";
-      document.body.appendChild(s);
-    });
-  })();
-</script>
 {{- end }}
