@@ -12,7 +12,7 @@
 {{- /* Container images on tab nodes: a Linux kernel and an arm64 CPU, both
        compiled to WebAssembly, and PID 1 of a pod. */ -}}
 {{- $vmWorker := resources.Get "tabernetes/vmworker.js" -}}
-{{- $kernel := resources.Get "tabernetes/vm/vmlinux.wasm" -}}
+{{- $kernel := resources.Get "tabernetes/vm/vmlinux.wasm.zst" -}}
 {{- $cpu := resources.Get "tabernetes/vm/a64-cpu.wasm" -}}
 {{- $init := resources.Get "tabernetes/vm/init" -}}
 {{- /* The kernel of "join --here". Older releases do not have it. */ -}}
