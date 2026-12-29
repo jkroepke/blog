@@ -23,12 +23,12 @@
        a join link find this page, end-to-end encrypted. The login is no secret, everyone can read
        it in the page: it only keeps simple bots away. "features" is what runs there. Without the
        list, the page would ask for a TURN server at each join. */ -}}
-{{- $backend := dict "url" "https://tabernetes:tabernetes@tabernetes-backend.oracle.jkroepke.de" "features" (slice "mirror" "index" "relay") -}}
+{{- $backend := dict "url" "https://tabernetes:tabernetes@tabernetes-backend.oracle.jkroepke.de" "features" (slice "mirror" "index" "relay" "git") -}}
 {{- /* A CORS proxy at Cloudflare (contrib/cloudflare of the release), without a login: it brings the
        images, and the server above what it does not. The index stays with that server. "git clone" uses
-       it only after the limit of GitHub. It refuses localhost: a preview gets its images from the server. */ -}}
+       both only after the limit of GitHub. The proxy refuses localhost: a preview uses the server. */ -}}
 {{- $proxy := dict "url" "https://tabernetes.rapid-violet-40a3.workers.dev" -}}
-{{- $outgoing := dict "images" (slice $proxy "backend" "extension" "node") "git" (slice $proxy) -}}
+{{- $outgoing := dict "images" (slice $proxy "backend" "extension" "node") "git" (slice $proxy "backend") -}}
 {{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
 <p><em>The Tabernetes terminal is missing.</em></p>
