@@ -306,7 +306,7 @@
 
 /* ---- node ---- */
 .tn-node { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: #0d1117; }
-.tn-log { grid-area: 1 / 1; margin: 0; padding: 12px 20px; overflow: auto; font: 13px/1.5 var(--tn-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tn-log { grid-area: 1 / 1; margin: 0; padding: 12px 20px; overflow: auto; font: 14px var(--tn-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tn-log:focus-visible { outline: 2px solid #8fb4ff; outline-offset: -2px; }
 .tn-quiet { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--tn-muted); font-size: 13px; cursor: pointer; }
 .tn-quiet:hover { color: #fff; }
