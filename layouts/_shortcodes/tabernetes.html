@@ -24,6 +24,11 @@
        it in the page: it only keeps simple bots away. "features" is what runs there. Without the
        list, the page would ask for a TURN server at each join. */ -}}
 {{- $backend := dict "url" "https://tabernetes:tabernetes@tabernetes-backend.oracle.jkroepke.de" "features" (slice "mirror" "index" "relay") -}}
+{{- /* A CORS proxy at Cloudflare (contrib/cloudflare of the release), without a login: it brings the
+       images, and the server above what it does not. The index stays with that server. "git clone" uses
+       it only after the limit of GitHub. It refuses localhost: a preview gets its images from the server. */ -}}
+{{- $proxy := dict "url" "https://tabernetes.rapid-violet-40a3.workers.dev" -}}
+{{- $outgoing := dict "images" (slice $proxy "backend" "extension" "node") "git" (slice $proxy) -}}
 {{- if not (and $wasm $js $worker $gpu $cluster $css $vmWorker $kernel $cpu $init) -}}
   {{- warnf "Tabernetes is missing, run \"mise run tabernetes\" (%s)" .Page.File.Path -}}
 <p><em>The Tabernetes terminal is missing.</em></p>
@@ -47,7 +52,7 @@
        createCluster (docs/Embedding.md of the release). */}}
 {{- $files := dict "wasm" $wasm.RelPermalink "unzstd" $worker.RelPermalink "gpuWorker" $gpu.RelPermalink "cluster" $cluster.RelPermalink "vmWorker" $vmWorker.RelPermalink "vmKernel" $kernel.RelPermalink "vmCPU" $cpu.RelPermalink "vmInit" $init.RelPermalink -}}
 {{- with $nodeKernel }}{{ $files = merge $files (dict "vmNodeKernel" .RelPermalink) }}{{ end -}}
-{{- $options := dict "files" $files "size" (len $wasm.Content) "backend" $backend }}
+{{- $options := dict "files" $files "size" (len $wasm.Content) "backend" $backend "outgoing" $outgoing "doom" true "llm" true }}
 {{- /* The version is for the debug log. */}}
 {{- $version := "" }}
 {{- with "assets/tabernetes/.version" }}{{ if fileExists . }}{{ $version = readFile . | strings.TrimSpace }}{{ end }}{{ end }}
