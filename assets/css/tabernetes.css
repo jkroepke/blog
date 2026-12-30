@@ -189,6 +189,19 @@
 
   p { margin: 0; max-width: 34em; font-size: 17px; color: var(--tn-muted); text-wrap: balance; }
   p a { color: #8fb4ff; }
+
+  /* The author under the heading, closer to it than the rest. */
+  .tn-byline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: -10px;
+    font-size: 15px;
+    color: #5c6370;
+
+    a { color: #8f96a3; text-decoration: none; }
+    a:hover { color: #fff; }
+  }
 }
 
 .tn-boot, .tn a.tn-boot {
