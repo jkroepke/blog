@@ -59,6 +59,7 @@
 <script type="application/json" id="tabernetes-options">{{ dict "version" $version "module" $js.RelPermalink "options" $options | jsonify | safeJS }}</script>
 <section class="tn-start" id="tabernetes-hero">
   <h1>A real Kubernetes cluster in your browser tab</h1>
+  <p class="tn-byline"><a href="{{ relref .Page "/about" }}" rel="author">{{ site.Params.author.name }}</a><span aria-hidden="true">|</span><a href="https://www.linkedin.com/in/jkroepke/">LinkedIn</a></p>
   <p>The upstream control plane, compiled to WebAssembly. Nothing to install, no server behind it.</p>
   <button class="tn-boot" id="tabernetes-start" type="button" data-label-boot="Boot the cluster" data-label-join="Join the cluster" data-label-start="Start the cluster">Boot the cluster</button>
   <span class="tn-size" data-cluster="none">Downloads {{ math.Round (div (float (len $wasm.Content)) 1048576) }} MB</span>
