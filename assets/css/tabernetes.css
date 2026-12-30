@@ -40,7 +40,7 @@
   border-bottom: 1px solid var(--tn-border);
   font-size: 15px;
 
-  strong, .tn-brand { margin-right: auto; font-size: 16px; font-weight: 700; }
+  .tn-brand { margin-right: auto; font-size: 16px; font-weight: 700; }
 
   a, button {
     display: inline-flex;
@@ -54,11 +54,21 @@
     cursor: pointer;
   }
 
-  a.tn-brand { padding: 0; color: #fff; }
+  a.tn-brand { gap: 8px; padding: 0; color: #fff; }
+  /* The avatar of the blog header as a circle before the name
+     (assets/css/custom.css). Name and avatar lead to the blog. */
+  .tn-brand::before {
+    content: "";
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff url("/logo.webp") center / cover no-repeat;
+  }
   a:hover, button:hover, [aria-expanded=true], [aria-current] { color: #fff; }
 }
 
-.tn-header-app strong { margin-right: 16px; }
+.tn-header-app .tn-brand { margin-right: 16px; }
 .tn-header-app .tn-first-link { margin-left: auto; }
 
 /* The numbers have a fixed width, so nothing moves when they change. */
