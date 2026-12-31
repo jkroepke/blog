@@ -296,4 +296,4 @@ enableEmoji = true
 [module]
   [[module.imports]]
     path = "github.com/dillonzq/LoveIt"
-    version = "8feff9ee1ae0ea0f1e69975ff1c719cd6b0e0d02" # master
+    version = "a8b9966fb063de4beb4d1918b4fb6e713c667013" # master
