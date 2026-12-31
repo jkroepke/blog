@@ -55,6 +55,11 @@ jobs:
           key: hugo-${{ github.run_id }}
           restore-keys:
             hugo-
+
+      # Go clones the theme with depth 1. With such a clone from the cache, the next
+      # version of the theme fails: "shallow file has changed since we read it".
+      - name: Drop the cached clone of the theme
+        run: rm -rf "${RUNNER_TEMP}/hugo_cache/modules/filecache/modules/pkg/mod/cache/vcs"
       
       - name: Configure Git
         run: git config core.quotepath false
