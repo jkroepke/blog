@@ -68,7 +68,7 @@ The search of the site runs in your browser. Your search terms are not sent to a
 
 The page [Tabernetes](/tabernetes/) runs a Kubernetes cluster in your browser. Nothing of it starts before you press a button, for example "Boot the cluster" or "Join with this browser". After that:
 
-* **Storage in your browser:** the cluster state, the files of the home directory and container images are stored in your browser (IndexedDB, the origin private file system and the Cache Storage). This data stays on your device. The command `forget` and the button "Purge" delete it, and so does clearing the site data in your browser.
+* **Storage in your browser:** the cluster state, the files of the home directory, container images and the volumes of pods are stored in your browser (IndexedDB, the origin private file system and the Cache Storage). This data stays on your device. The command `forget` and the button "Purge" delete it, and so does clearing the site data in your browser.
 * **Marker of a joined browser:** a browser that joins a cluster by a link keeps a small marker in its `sessionStorage`, so that it joins again after a reload. The marker holds no personal data and is gone when you leave the cluster or close the tab.
 * **Container images:** when a pod in your tab pulls an image, the request goes through a small proxy to the registry: Docker Hub, GitHub Container Registry, quay.io or registry.k8s.io. I run this proxy (`tabernetes.rapid-violet-40a3.workers.dev`) on the servers of Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA.
   Cloudflare receives your IP address and the name of the image. The proxy keeps no logs of the requests. It tells the registry which browser you use (the user agent), but not your IP address.
