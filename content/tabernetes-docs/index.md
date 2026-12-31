@@ -29,7 +29,7 @@ The Tab Node runs on `ntab`, node in a tab: one larger VM that boots the node im
 
 ### A reload keeps your cluster
 
-The browser stores the cluster, the images and your home directory. Deployments start their pods again. `forget` deletes all of it.
+The browser stores the cluster, the images, your home directory and the volumes of pods in a tab or on a Tab Node. Deployments start their pods again. `forget` deletes all of it.
 
 ## Examples
 
